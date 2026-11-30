@@ -690,7 +690,7 @@ header.w.sc{box-shadow:0 1px 0 var(--line)}
 /* stílus – mélység (S1): világosban enyhén szürke alap + fehér, árnyékos kártyák; sötétben a kártya felső élén halvány fénycsík.
    --trk = sáv-/csúszkaalap (a --card már fehér, azon nem látszana); --gold = másodlagos „popcorn-arany” (S6): csak ünnepnap / pénzes jutalom */
 :root{--bg:light-dark(#f3f4f7,#000000);--card:light-dark(#ffffff,#141416);--line:light-dark(#e8e9ee,#232327);--trk:light-dark(#e3e5eb,#242428);--tint:color-mix(in srgb,var(--blue) 11%,var(--card));--gold:light-dark(#a46400,#ffc247);--goldbg:color-mix(in srgb,var(--gold) 15%,var(--card));
-  /* csak sötét mód van (Dávid, 2026-11-30): az árnyék mindig a sötét változat (felső fénycsík) */
+  /* csak sötét mód van: az árnyék mindig a sötét változat (felső fénycsík) */
   --sh:inset 0 1px 0 rgb(255 255 255/.06);--sh2:inset 0 1px 0 rgb(255 255 255/.09),0 14px 34px -12px #000}
 .grp,.nc,.st,.shd,.empty,details,.achh,.ac,.gin,.post,.brk,.nx,.lv,.edp,.btn.g,.gear,.mn,.tg,.chips button,.cmp{box-shadow:var(--sh)}
 .nc.nxt,.gbig{box-shadow:var(--sh2)}
@@ -1507,12 +1507,14 @@ $("prev").onclick=()=>mv(-1);$("next").onclick=()=>mv(1);
      h+=`<button class="mpm press${k===cur?" on":""}${k===tm?" now":""}" data-ym="${k}" aria-current="${k===cur?"true":"false"}" aria-label="${HU_M[m-1]} ${Y}${has?`, ${fmt(t)} Ft`:""}"><b>${HU_MR[m-1]}</b><small>${has?`${fmt(t)} Ft`:"–"}</small></button>`}
    $("mpkg").innerHTML=h};
  const close=()=>{if(P.hidden)return;P.hidden=X.hidden=true;nm.setAttribute("aria-expanded","false")};
- const open=()=>{Y=+cur.slice(0,4);draw();const r=document.querySelector("#vHome header .mn").getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+"px";
+ /* a görgetés csak a megnyitás után 300 ms-mal és ≥24 px elmozdulásnál zárja (iOS-en a koppintás utáni lendület ne csukja be azonnal) */
+ let oT=0,oY=0;
+ const open=()=>{Y=+cur.slice(0,4);draw();const pe=nm.closest(".mn")||nm,r=pe.getBoundingClientRect?pe.getBoundingClientRect():{bottom:60};P.style.top=Math.round((r.bottom||60)+8)+"px";oT=Date.now();oY=scrollY;
    X.hidden=P.hidden=false;nm.setAttribute("aria-expanded","true");
    if(!edRM())P.animate([{opacity:0,transform:"translateY(-8px) scale(.97)"},{opacity:1,transform:"none"}],{duration:220,easing:"cubic-bezier(.2,.9,.3,1.05)"})};
  nm.addEventListener("click",()=>P.hidden?open():close());
  nm.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();P.hidden?open():close()}});
- X.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});addEventListener("scroll",close,{passive:true});
+ X.addEventListener("click",close);document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});addEventListener("scroll",()=>{if(P.hidden)return;if(Date.now()-oT<=300){oY=scrollY;return}/* az első 300 ms lendülete csak az alapot tolja el */if(Math.abs(scrollY-oY)>=24)close()},{passive:true});
  $("mpkp").onclick=()=>{Y--;draw()};$("mpkn").onclick=()=>{Y++;draw()};
  $("mpkg").addEventListener("click",e=>{const b=e.target.closest("[data-ym]");if(!b)return;const[y,m]=b.dataset.ym.split("-").map(Number),[cy,cm]=cur.split("-").map(Number),n=(y-cy)*12+(m-cm);close();if(n)mv(n)})}
 $("tg").onclick=()=>{const c=$("col"),o=!c.classList.contains("on");c.classList.toggle("on",o);$("tg").setAttribute("aria-expanded",o);$("tg").textContent=o?"Kevesebb":"Részletek"};
@@ -2030,9 +2032,10 @@ function applyImg(){const me=norm(S.name||"");let ch=0;DATA.mates=DATA.mates||{}
      számol, így Excel-újratöltés és visszaállítás után is újra összeáll. */
   /* S.nbl = a Beállításokban törölt (rossz) olvasatok tiltólistája, DATA.nl = a képről tanult nevek (a Beállítások listájához);
      a jelöltek közül a több napon látott jön előbb, így ugyanannak az embernek egy másik olvasata (≤2 betű) már nem kerül be */
-  {const BL=new Set(S.nbl||[]),NM=(DATA.names||[]).filter(x=>!BL.has(norm(x))),K=new Set(NM.map(norm)),C={};for(const d of Object.keys(IMG))for(const p of IMG[d].ppl||[]){const k=norm(p.n);if(BL.has(k)||K.has(k)||!/^\S{3,} \S{3,}$/.test(k))continue;(C[k]=C[k]||{n:p.n,d:new Set()}).d.add(d)}
+  /* a tiltólista csak a tanult nevekre hat: az Excelből jött (nem DATA.nl-beli) nevek akkor is maradnak, ha ugyanígy írják őket */
+  {const BL=new Set(S.nbl||[]),NL=new Set((DATA.nl||[]).map(norm)),NM=(DATA.names||[]).filter(x=>!(NL.has(norm(x))&&BL.has(norm(x)))),K=new Set(NM.map(norm)),C={};for(const d of Object.keys(IMG))for(const p of IMG[d].ppl||[]){const k=norm(p.n);if(BL.has(k)||K.has(k)||!/^\S{3,} \S{3,}$/.test(k))continue;(C[k]=C[k]||{n:p.n,d:new Set()}).d.add(d)}
    const add=[];Object.values(C).filter(o=>o.d.size>=2).sort((a,b)=>b.d.size-a.d.size).forEach(o=>{if(![...NM,...add].some(x=>lev(strip(x),strip(o.n))<=2))add.push(o.n)});
-   DATA.nl=[...(DATA.nl||[]).filter(x=>K.has(norm(x))),...add];
+   DATA.nl=[...(DATA.nl||[]).filter(x=>K.has(norm(x))&&!BL.has(norm(x))),...add];
    DATA.names=[...NM,...add].sort((a,b)=>a.localeCompare(b,"hu"))}
   ls.set("mm.sv",SV);ls.set("mm.canc",CANC);ls.set("mm.lead",LEAD)}
 
@@ -2237,12 +2240,13 @@ $("wlist").addEventListener("click",e=>{const b=e.target.closest("[data-y]");if(
 function renderNl(){const L=(DATA.nl||[]).slice().sort((a,b)=>a.localeCompare(b,"hu"));$("nlsec").hidden=!L.length;
   $("nlist").innerHTML=L.map(n=>`<div class="it"><span>${esc(n)}</span><button class="press" data-nld="${esc(n)}" style="border:0;background:none;color:#e5484d;font:inherit;font-weight:600;padding:4px 0">Törlés</button></div>`).join("")}
 $("nlist").addEventListener("click",e=>{const b=e.target.closest("[data-nld]");if(!b)return;const n=b.dataset.nld,k=norm(n);
-  S.nbl=[...new Set([...(S.nbl||[]),k])];ls.set("mm.set",S);DATA.names=(DATA.names||[]).filter(x=>norm(x)!==k);DATA.nl=(DATA.nl||[]).filter(x=>norm(x)!==k);ls.set("mm.data",DATA);render();toast(`„${n}” törölve a névlistából.`)});
+  /* csak tanult nevet töröl: az Excelből jött névhez (DATA.nl-en kívül) nem nyúl */if(!(DATA.nl||[]).some(x=>norm(x)===k))return;
+  S.nbl=[...new Set([...(S.nbl||[]),k])];ls.set("mm.set",S);DATA.nl=DATA.nl.filter(x=>norm(x)!==k);DATA.names=(DATA.names||[]).filter(x=>norm(x)!==k);ls.set("mm.data",DATA);render();toast(`„${n}” törölve a névlistából.`)});
 function renderWl(){const ys=wrapYears();$("wsec").hidden=!ys.length;$("wlist").innerHTML=ys.map(Y=>`<button class="it lnk press" data-y="${Y}"><span><span class="itl">${Y} Wrapped</span><span class="its">Az éved a moziban</span></span><span class="chev">›</span></button>`).join("")}
 
 /* ===== havi összegzés képként: Statisztika → Havonta → „Hónap megosztása képként”.
    1080×1350-es álló kép canvasra (Lumen vagy Dot stílus, mindig sötét), megosztás Web Share-rel (fájl);
-   tartalék: letöltés link + a kép nyomva tartva menthető a Fotókba (az iOS webapp a letöltést néha elnyeli). Név nem kerül a képre, csak monogram (kikapcsolható: S.shM=0). */
+   tartalék: letöltés link + a kép nyomva tartva menthető a Fotókba (az iOS webapp a letöltést néha elnyeli). Név nem kerül a képre, csak monogram (alapból KI, bekapcsolva: S.shM=1). */
 function mData(m){const ds=Object.keys(DATA.shifts).filter(d=>d.startsWith(m)&&!eff(d).bad&&isDone(d)).sort(),s=mSum(m);let min=0,pay=0,ny=0,z=0,hol=0,hx=0;const C={};
   ds.forEach(d=>{const c=calc(d),e=eff(d),k=kind(DATA.shifts[d]);min+=c.mins;pay+=c.pay;if(/^nyitás/.test(k))ny++;if(/zárás/.test(k))z++;if(isHol(d)){hol++;hx+=c.hx||0}
     matesOf(d,e,c).forEach(n=>{const q=norm(n);(C[q]=C[q]||[n,0])[1]++})});
@@ -2299,7 +2303,7 @@ function mImg(D,o){const W=1080,H=1350,cv=document.createElement("canvas");cv.wi
   return cv}
 function openMShare(m0){const ms=[...new Set(Object.keys(DATA.shifts).map(d=>d.slice(0,7)))].sort().filter(m=>mData(m).n);
   if(!ms.length){toast("Még nincs ledolgozott hónapod.");return}
-  let k=ms.indexOf(m0);if(k<0)k=ms.length-1;let url="",file=null;
+  let k=ms.indexOf(m0);if(k<0)k=ms.length-1;let url="",file=null,gen=0;
   const canFile=f=>!!(navigator.canShare&&navigator.canShare({files:[f]}));
   openSheet(`<h3>Hónap megosztása</h3><p>Kép a hónapodról – üzenetbe, sztoriba vagy a Fotókba.</p>
    <div class="msw"><button class="press" id="mp" aria-label="Előző hónap">‹</button><b id="mmn"></b><button class="press" id="mn" aria-label="Következő hónap">›</button></div>
@@ -2307,8 +2311,8 @@ function openMShare(m0){const ms=[...new Set(Object.keys(DATA.shifts).map(d=>d.s
    <label class="zt msz"><input type="checkbox" id="mmo"> Leggyakoribb munkatárs monogramja</label>
    <div class="f msb" style="flex:none"><button class="btn press" id="ms1">Megosztás</button><a class="btn g press" id="ms2" download>Mentés</a></div>
    <p class="note" style="margin:8px 0 0">Ha egyik gomb sem működik: tartsd nyomva a képet → <b>Mentés a Fotókba</b>.</p>`,()=>{
-    const draw=()=>{const m=ms[k];$("mmn").textContent=`${m.slice(0,4)}. ${HU_M[+m.slice(5)-1]}`;$("mp").disabled=!k;$("mn").disabled=k>=ms.length-1;$("mmo").checked=S.shM!==0;
-      mImg(mData(m),{dot:dotOn(),mono:S.shM!==0}).toBlob(b=>{if(!b)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);file=new File([b],`lumen-${m}.png`,{type:"image/png"});
+    const draw=()=>{const m=ms[k];$("mmn").textContent=`${m.slice(0,4)}. ${HU_M[+m.slice(5)-1]}`;$("mp").disabled=!k;$("mn").disabled=k>=ms.length-1;$("mmo").checked=S.shM===1;const my=++gen;file=null;
+      mImg(mData(m),{dot:dotOn(),mono:S.shM===1}).toBlob(b=>{if(!b||my!==gen)return;/* gyors lapozásnál csak a legutolsó rajzolás számít */if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);file=new File([b],`lumen-${m}.png`,{type:"image/png"});
         $("mimg").src=url;$("ms2").href=url;$("ms2").download=file.name;const sh=canFile(file);$("ms1").hidden=!sh;$("ms2").classList.toggle("g",sh)},"image/png")};
     $("mp").onclick=()=>{if(k>0){k--;draw()}};$("mn").onclick=()=>{if(k<ms.length-1){k++;draw()}};
     $("mmo").onchange=e=>{S.shM=e.target.checked?1:0;ls.set("mm.set",S);draw()};
