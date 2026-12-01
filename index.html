@@ -16,6 +16,7 @@
 <script>/* Újdonságok (Beállítások alján a verziószámra koppintva). Minden kiadásnál EGY új sor a tömb ELEJÉRE:
    {v:"13.3",d:"ÉÉÉÉ-HH-NN",t:["1–2 szavas tétel","…"]}  – 3–6 rövid tétel, valódi név nélkül; a d elhagyható. */
 const CHANGES=[
+{v:"13.5",d:"2026-12-01",t:["Discord-leadás","Cím másolása","Discord-felismerés","Ki vitte el?","Hónapnevek"]},
 {v:"13.4",d:"2026-12-01",t:["Ünnepnapok 30 napra","Pirulás hónapválasztó","Nincs alsó sáv","Középre nyíló ablakok","Letisztult Újdonságok"]},
 {v:"13.3",d:"2026-11-30",t:["7 új Wrapped-dia","Wrapped dec. 31. 23:00","Újdonságok oldal"]},
 {v:"13.2",d:"2026-11-30",t:["Csak sötét mód","Teljes oldalak","Excel nélkül","Év-nézet","Ünnepnapok oldal","Havi kép"]},
@@ -1126,7 +1127,7 @@ if(document.documentElement.classList.contains("dot")){const sp=document.getElem
   </div>
   <textarea id="ctext" hidden readonly aria-label="Másolandó szöveg"></textarea>
   <p class="note">Éjfél után esti bérrel számol, szünetet nem von le. Egy műszakra koppintva átírhatod az idejét. Minden adat csak ezen a telefonon van.</p>
-  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.4</span></p>
+  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.5</span></p>
 </div></div>
 
 <nav class="tabs" id="tabs"><button class="tb press on" data-v="vHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Főoldal</span></button><button class="tb press" data-v="vMates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg><span>Munkatársak</span></button><button class="tb press" data-v="vGoal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>Cél</span></button><button class="tb press" data-v="vAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Jelvények</span></button><button class="tb press" data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg><span>Beállítások</span></button></nav>
@@ -1147,6 +1148,10 @@ let DATA=Object.assign({shifts:{},at:null,weeks:[],eu:null},ls.get("mm.data",{})
 let CANC=ls.get("mm.canc",{});
 /* LEAD: leadásra kiírt (még nem vitték el) műszakok; ADD: felvett (átvett) műszakok {dátum → {a,b}} – az Excel újratöltése után is megmaradnak */
 let LEAD=ls.get("mm.lead",{}),ADD=ls.get("mm.add",{});
+/* LBY: leadott műszakoknál ki vitte el {dátum → név} (mm.lby, a mentésben is) */
+let LBY=ls.get("mm.lby",{});
+/* minden CANC-írás ezen megy: ha a műszak már nem „leadva”, a „ki vitte el” név is törlődik */
+const setCanc=(d,v)=>{CANC[d]=v;ls.set("mm.canc",CANC);if(v!=="leadva"&&d in LBY){delete LBY[d];ls.set("mm.lby",LBY)}};
 const CNL={"kép":"nem szerepelsz a végleges beosztásban","leadva":"leadtad","kézi":"lemondtad"};
 function applyAdd(){DATA.mates=DATA.mates||{};for(const d of Object.keys(ADD)){const x=ADD[d];DATA.shifts[d]=`${x.a}-${x.b}`;if(!(DATA.mates[d]||[]).length&&(DATA.xm||{})[d])DATA.mates[d]=DATA.xm[d].filter(p=>norm(p[0])!==norm(S.name||""))}}
 let NOTES=ls.get("mm.notes",{}),OV=ls.get("mm.ov",{}),EXP=ls.get("mm.exp",{}),openEdit=null,shown=0,X=null;
@@ -1338,7 +1343,8 @@ function edRow(d,e,c){const fut=d>=today,mode=edMode==="x"?null:edMode||(e.bad?"
   const form=mode==="t"?`<label class="l">Kezdés<input type="time" id="ea" value="${e.bad?"18:00":hm(e.a)}"></label><label class="l">Vége<input type="time" id="eb" value="${e.bad?"23:00":hm(c.end%1440)}"></label><div class="bt"><button class="btn press" data-save="${d}">Mentés</button>${OV[d]?`<button class="btn g press" data-clr="${d}">Eredeti</button>`:""}</div>${fut&&e.bad?`<p class="note lrn">Leadáshoz előbb add meg fent az időt, és mentsd.</p>`:""}`
     :mode==="n"?`<label class="l" style="grid-column:1/-1">Jegyzet<textarea id="en" rows="2" placeholder="pl. sok néző volt">${esc(NOTES[d]||"")}</textarea></label><div class="bt"><button class="btn press" data-save="${d}">Mentés</button></div>`:"";
   return `<div class="ed">${top}<div class="lrb">${acts}</div>${form}</div>`}
-/* ---- leadás: Facebook-poszt a csoport hangvételében ---- */
+/* ---- leadás: Discord-fórumbejegyzés (külön cím + szöveg) a csapat hangvételében ---- */
+const LEAD_TITLE="Műszakleadás";
 const HU_ADJ=["vasárnapi","hétfői","keddi","szerdai","csütörtöki","pénteki","szombati"];
 const hShort=m=>{const h=Math.floor(m/60)%24,mm=m%60;return mm?`${h}:${pad(mm)}`:String(h)};
 /* „18-23-as”, „11-18-as”, „15-22:30-as”: a magyar toldalék az utolsó kiejtett számhoz igazodik */
@@ -1353,13 +1359,14 @@ function postVariants(d){const e=eff(d),c=calc(d),raw=String(DATA.shifts[d]||"")
    `Sziasztok! Vihető a ${nap} (${md}) ${t}${tf} műszakom, ha valakinek kell, írjon! ❤️`,
    `Sziasztok! Elvinné valaki a ${nap} ${t}${sx}${tf} műszakom (${md})? Nagyon hálás lennék! 🙏`]}
 function openLead(d){if(eff(d).bad){toast("Előbb add meg az időt (Szerkesztés), utána tudod leadni.");return}const V=postVariants(d);let k=Math.floor(Math.random()*V.length);
-  openSheet(`<h3>Leadás</h3><p>${HU_DL[pd(d).getDay()]}, ${hday(d)} · másold be a csoportba, és ha valaki elvitte, jelöld meg itt.</p>
-   <div style="overflow:auto;min-height:0"><div class="post" id="pt"></div></div>
-   <div class="f" style="grid-template-columns:1fr 1fr;flex:none"><button class="btn press" id="pc">Szöveg másolása</button><button class="btn g press" id="pn">Másik változat</button>
+  openSheet(`<h3>Leadás</h3><p>${HU_DL[pd(d).getDay()]}, ${hday(d)} · nyiss új bejegyzést a Discordon a műszakleadás csatornában: előbb a cím, aztán a szöveg. Ha valaki elvitte, jelöld meg itt.</p>
+   <div style="overflow:auto;min-height:0"><div class="gt" style="margin:0 2px 6px">Cím</div><div class="post" id="pl">${LEAD_TITLE}</div><div class="gt" style="margin:14px 2px 6px">Szöveg</div><div class="post" id="pt"></div></div>
+   <div class="f" style="grid-template-columns:1fr 1fr;flex:none"><button class="btn press" id="pq">Cím másolása</button><button class="btn press" id="pc">Szöveg másolása</button><button class="btn g press full" id="pn">Másik változat</button>
    <button class="btn g press full" id="pg" style="color:#e5484d">Elvitték, már nem az enyém</button>${LEAD[d]?'<button class="btn g press full" id="px">Mégsem adom le</button>':""}</div>`,()=>{
     const draw=()=>{$("pt").textContent=V[k]};draw();
     $("pn").onclick=()=>{k=(k+1)%V.length;draw()};
-    $("pc").onclick=async()=>{try{await navigator.clipboard.writeText(V[k]);toast("Kimásolva, illeszd be a Facebook-csoportba.")}catch(x){const r=document.createRange();r.selectNodeContents($("pt"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Jelöld ki és másold ki a szöveget.")}LEAD[d]=1;ls.set("mm.lead",LEAD);render()};
+    $("pq").onclick=async()=>{try{await navigator.clipboard.writeText(LEAD_TITLE);toast("Cím kimásolva, illeszd be a Discord-bejegyzés címébe.")}catch(x){const r=document.createRange();r.selectNodeContents($("pl"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Jelöld ki és másold ki a címet.")}};
+    $("pc").onclick=async()=>{try{await navigator.clipboard.writeText(V[k]);toast("Szöveg kimásolva, illeszd be a Discord-bejegyzés szövegébe.")}catch(x){const r=document.createRange();r.selectNodeContents($("pt"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Jelöld ki és másold ki a szöveget.")}LEAD[d]=1;ls.set("mm.lead",LEAD);render()};
     $("pg").onclick=()=>openGone(d);
     if($("px"))$("px").onclick=()=>{delete LEAD[d];ls.set("mm.lead",LEAD);closeSheet();render();toast("Rendben, marad a tiéd.")};
   },{page:true})}
@@ -1372,39 +1379,44 @@ function mailBody(d,who){const e=eff(d),c=calc(d),raw=String(DATA.shifts[d]||"")
   const ny=/^ny/.test(raw)&&!/-\d/.test(raw),z=!e.own&&/z$/.test(raw),t=`${hShort(e.a)}-${z?"z":hShort(c.end%1440)}`;
   const what=ny?`a ${md} jegykezelői nyitásomat`:`a ${md} ${t}${z?"":sfxN(c.end%1440)} műszakomat`;
   return `${who?dativ(who)+" leadom":"Leadom"} ${what}!\n\n${S.name||""}`.trim()}
-function openGone(d){const names=(DATA.names||[]).filter(n=>norm(n)!==norm(S.name||""));
-  openSheet(`<h3>Ki vitte el?</h3><p>Megírom a levelet a mozinak. Elküldeni neked kell a levelezőből.</p>
-   <div style="overflow:auto;min-height:0"><input type="search" id="gw" list="gwl" placeholder="pl. a kommentelő neve" autocomplete="off" enterkeyhint="done"><datalist id="gwl">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-   <div class="gt" style="margin:14px 2px 6px">Címzett: ${esc(S.mail||DEF.mail)} · Tárgy: Műszakleadás</div><div class="post" id="gb"></div></div>
-   <div class="f" style="grid-template-columns:1fr 1fr;flex:none"><a class="btn press full" id="gm" href="#">E-mail megírása</a><button class="btn g press" id="gc">Szöveg másolása</button><button class="btn g press" id="gx">Csak megjelölöm</button>
-   <div id="gq" class="full" hidden><p style="margin:8px 0 10px;font-weight:600;color:var(--ink)">Elküldted a levelet?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn press" id="gy">Igen</button><button class="btn g press" id="gn">Nem</button></div></div></div>`,()=>{
-    const body=()=>mailBody(d,$("gw").value.trim()),draw=()=>{$("gb").textContent=body();$("gm").href=`mailto:${encodeURIComponent(S.mail||DEF.mail)}?subject=${encodeURIComponent("Műszakleadás")}&body=${encodeURIComponent(body())}`};draw();$("gw").oninput=draw;
+/* „Elvitték” után mindig megkérdezi, ki vitte el (a név az LBY-ba kerül); az e-mail a mozinak csak jövőbeli műszaknál, és nem kötelező */
+function openGone(d){const names=(DATA.names||[]).filter(n=>norm(n)!==norm(S.name||"")),mail=d>=today&&!eff(d).bad;
+  openSheet(`<h3>Ki vitte el?</h3><p>Válassz munkatársat a listából, vagy írd be a nevét.${mail?" Utána, ha szeretnéd, megírom a levelet a mozinak – elküldeni neked kell a levelezőből.":""}</p>
+   <div style="overflow:auto;min-height:0"><input type="search" id="gw" list="gwl" placeholder="pl. a Discordon jelentkező neve" autocomplete="off" enterkeyhint="done" value="${esc(LBY[d]||"")}"><datalist id="gwl">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   ${mail?`<div class="gt" style="margin:14px 2px 6px">E-mail a mozinak (nem kötelező) · Címzett: ${esc(S.mail||DEF.mail)} · Tárgy: Műszakleadás</div><div class="post" id="gb"></div>`:""}</div>
+   <div class="f" style="grid-template-columns:1fr 1fr;flex:none"><button class="btn press full" id="gx">Mentés</button>${mail?`<a class="btn g press" id="gm" href="#">E-mail megírása</a><button class="btn g press" id="gc">Szöveg másolása</button>
+   <div id="gq" class="full" hidden><p style="margin:8px 0 10px;font-weight:600;color:var(--ink)">Elküldted a levelet?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn press" id="gy">Igen</button><button class="btn g press" id="gn">Nem</button></div></div>`:""}</div>`,()=>{
+    const nm=()=>$("gw").value.trim(),body=()=>mailBody(d,nm()),draw=()=>{if(!mail)return;$("gb").textContent=body();$("gm").href=`mailto:${encodeURIComponent(S.mail||DEF.mail)}?subject=${encodeURIComponent("Műszakleadás")}&body=${encodeURIComponent(body())}`};draw();$("gw").oninput=draw;
     $("gw").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
-    const done=msg=>{delete LEAD[d];ls.set("mm.lead",LEAD);CANC[d]="leadva";ls.set("mm.canc",CANC);closeSheet();openEdit=null;render();calCancel([d],msg)};
-    $("gm").onclick=()=>{if(!$("gw").value.trim()){toast("Írd be, ki vitte el.");return false}setTimeout(()=>{$("gq").hidden=false;fitSheet()},800)};
+    const done=msg=>{const n=nm();if(n)LBY[d]=n;else delete LBY[d];ls.set("mm.lby",LBY);delete LEAD[d];ls.set("mm.lead",LEAD);CANC[d]="leadva";ls.set("mm.canc",CANC);closeSheet();openEdit=null;render();calCancel([d],msg)};
+    $("gx").onclick=()=>{if(!nm()){toast("Írd be, ki vitte el.");return}done(mail?"Leadva, nem számít bele a fizetésbe.":"Leadottnak jelölve.")};
+    if(!mail)return;
+    $("gm").onclick=()=>{if(!nm()){toast("Írd be, ki vitte el.");return false}setTimeout(()=>{$("gq").hidden=false;fitSheet()},800)};
     $("gy").onclick=()=>done("Leadva.");
     $("gn").onclick=()=>{LEAD[d]=1;ls.set("mm.lead",LEAD);closeSheet();render();toast("Rendben, marad leadásra kiírva.")};
-    $("gc").onclick=async()=>{try{await navigator.clipboard.writeText(body());toast("Kimásolva.")}catch(x){toast("Nem sikerült másolni.")}};
-    $("gx").onclick=()=>done("Leadva, nem számít bele a fizetésbe.")},{page:true})}
+    $("gc").onclick=async()=>{try{await navigator.clipboard.writeText(body());toast("Kimásolva.")}catch(x){toast("Nem sikerült másolni.")}}},{page:true})}
 /* ---- lemondás vagy leadás: mindkettő kiveszi a fizetésből, csak a felirat és az összesítő más ---- */
 function openCanc(d){const fut=d>=today,dt=pd(d);
   openSheet(`<h3>Mi lett ezzel a műszakkal?</h3><p>${HU_M[dt.getMonth()]} ${dt.getDate()}., ${HU_DL[dt.getDay()]} · bármelyiket választod, kiesik a fizetésből.</p>
    <div class="f" style="grid-template-columns:1fr;flex:none"><button class="btn press" id="cl">Leadtam valakinek</button><button class="btn g press" id="cm">Lemondtam</button></div>`,()=>{
-    const fin=(k,msg)=>{delete LEAD[d];ls.set("mm.lead",LEAD);CANC[d]=k;ls.set("mm.canc",CANC);closeSheet();openEdit=null;render();calCancel([d],msg)};
-    $("cl").onclick=()=>{if(fut&&!eff(d).bad){closeSheet();setTimeout(()=>openGone(d),260)}else fin("leadva","Leadottnak jelölve.")};
+    const fin=(k,msg)=>{delete LEAD[d];ls.set("mm.lead",LEAD);setCanc(d,k);closeSheet();openEdit=null;render();calCancel([d],msg)};
+    $("cl").onclick=()=>{closeSheet();setTimeout(()=>openGone(d),260)};
     $("cm").onclick=()=>fin("kézi","Lemondva, nem számít bele a fizetésbe.")})}
 /* ---- felvétel: átvett műszak, akár a posztból kiolvasva ---- */
-function parsePost(s){const t=String(s||"").toLowerCase().replace(/[–—]/g,"-");let d=null;
-  const near=(mo,da)=>{let y=NOW.getFullYear(),x=`${y}-${pad(mo)}-${pad(da)}`;if(dd(today,x)<-60)x=`${y+1}-${pad(mo)}-${pad(da)}`;if(dd(today,x)>300)x=`${y-1}-${pad(mo)}-${pad(da)}`;return x};
+/* Discordból másolva elöl lehet „Név:” előtag, címsor és szemét (ÚJ, „3 órával ezelőtt”, (módosítva)) – ezek nem számítanak */
+const MONTHS=[["jan",1],["feb",2],["már",3],["mar",3],["ápr",4],["apr",4],["máj",5],["maj",5],["may",5],["jún",6],["jun",6],["júl",7],["jul",7],["aug",8],["sze",9],["sep",9],["okt",10],["oct",10],["nov",11],["dec",12]];
+function parsePost(s){const t=String(s||"").toLowerCase().replace(/[–—]/g,"-").replace(/(^|\n)\s*([^:\d\n!?]{1,40}):\s+/g,(m,a,b)=>/\bma\b|\bmai\b|holnap|vasárnap|hétfő|kedd|szerd|csütörtök|péntek|szombat/.test(b)?a+b+" ":a).replace(/\d+\s*(?:perccel|órával|nappal)\s+ezelőtt/g," ").replace(/\(módosítva\)|(^|\s)új(?=\s|$)/g," ");let d=null;
+  let mn=null;const near=(mo,da)=>{let y=NOW.getFullYear(),x=`${y}-${pad(mo)}-${pad(da)}`;if(dd(today,x)<-60)x=`${y+1}-${pad(mo)}-${pad(da)}`;if(dd(today,x)>300)x=`${y-1}-${pad(mo)}-${pad(da)}`;return x};
   /* a „9.30-17” időpont ne legyen szept. 30. (utána kötőjel + szám/z = idő) */
   const m=t.match(/(?:^|[^\d])(\d{1,2})\s*[.\/]\s*(\d{1,2})\.?(?![\d:])(?!\s*-\s*(?:\d|z))/);
   if(m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31)d=near(+m[1],+m[2]);
+  else if((mn=t.match(/(?:^|[^a-záéíóöőúüű])(jan(?:uár|uary)?|febr?(?:uár|uary)?|márc(?:ius)?|mar(?:ch)?|ápr(?:ilis)?|apr(?:il)?|máj(?:us)?|may|jún(?:ius)?|june?|júl(?:ius)?|july?|aug(?:usztus|ust)?|szept(?:ember)?|sept?(?:ember)?|okt(?:óber)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-záéíóöőúüű])\.?\s*(\d{1,2})\.?(?![\d:])(?!\s*-)/))&&+mn[2]>=1&&+mn[2]<=31)d=near(MONTHS.find(x=>mn[1].startsWith(x[0]))[1],+mn[2]);
   else if(/holnapután/.test(t))d=addD(today,2);else if(/holnap/.test(t))d=addD(today,1);else if(/\bma\b|\bmai\b/.test(t))d=today;
   else{const m2=t.match(/(\d{1,2})\s*-\s*(?:jei|ai|ei|ái|éi|i)\b/);if(m2&&+m2[1]<=31){const da=+m2[1];let x=today.slice(0,8)+pad(da);if(x<today)x=iso(new Date(NOW.getFullYear(),NOW.getMonth()+1,da));d=x}
    else{const W=[["vasárnap",0],["hétfő",1],["kedd",2],["szerd",3],["csütörtök",4],["péntek",5],["szombat",6]].find(([w])=>t.includes(w));if(W){const n=(W[1]-NOW.getDay()+7)%7;d=addD(today,n)}}}
   let a=null,b=null;for(const q of t.matchAll(/(\d{1,2})(?:[:.](\d{2}))?\s*-\s*(\d{1,2}(?:[:.]\d{2})?|z)(?![\d.])/g)){const h=+q[1];if(h<6||h>23)continue;a=pad(h)+":"+(q[2]||"00");b=q[3]==="z"?"z":(()=>{const[x,y]=q[3].split(/[:.]/);return +x<=24?pad(+x%24)+":"+(y||"00"):null})();if(b)break}
   return{d,a,b,terem:/teremfigyel/.test(t)}}
-function openAdd(){openSheet(`<h3>Felvettem egy műszakot</h3><p>Ha a Facebookon vitted el, másold be ide a posztot, és kitöltöm belőle.</p>
+function openAdd(){openSheet(`<h3>Felvettem egy műszakot</h3><p>Ha a Discordon vitted el, másold be ide a leadási üzenetet, és kitöltöm belőle.</p>
   <div style="overflow:auto;min-height:0"><textarea id="ap" rows="3" placeholder="pl. Sziasztok! Vihető a pénteki (11.20) 18-23 műszakom!" style="font:16px -apple-system,system-ui,sans-serif;border-radius:14px;padding:10px 14px;margin-bottom:10px"></textarea>
   <div class="f ed" style="padding:0"><label class="l full">Nap<input type="date" id="ad" value="${addD(today,1)}"></label><label class="l">Kezdés<input type="time" id="aa" value="18:00"></label><label class="l">Vége<input type="time" id="ab" value="23:00"></label><label class="zt"><input type="checkbox" id="az"> Zárásig (vége: ${S.z})</label></div></div>
   <button class="btn press" id="aok" style="margin-top:12px;flex:none">Hozzáadás</button>`,()=>{
@@ -1414,7 +1426,7 @@ function openAdd(){openSheet(`<h3>Felvettem egy műszakot</h3><p>Ha a Facebookon
      if(d in DATA.shifts&&!CANC[d]&&!ADD[d]){toast("Erre a napra már van műszakod.");return}
      /* az előző állapotot megjegyezzük, hogy a „Mégsem vettem fel” újratöltés után is vissza tudja állítani */
      const pv=ADD[d]&&"prev" in ADD[d]?{prev:ADD[d].prev,prevCanc:ADD[d].prevCanc}:{prev:d in DATA.shifts?DATA.shifts[d]:null,prevCanc:CANC[d]||null};
-     if(CANC[d]){CANC[d]=0;ls.set("mm.canc",CANC)}
+     if(CANC[d])setCanc(d,0)
      /* a napra korábban kézzel átírt idő ne írja felül a felvett műszak idejét (visszavonáskor visszajön) */
      if(OV[d]){if(!ADD[d])pv.prevOv=OV[d];delete OV[d];ls.set("mm.ov",OV)}if(ADD[d]&&"prevOv" in ADD[d])pv.prevOv=ADD[d].prevOv;
      ADD[d]={a,b,...pv};ls.set("mm.add",ADD);applyAdd();ls.set("mm.data",DATA);closeSheet();cur=d.slice(0,7);render();toast(`Felvéve: ${hday(d)} ${a}–${b==="z"?"zárás":b}`)}},{page:true})}
@@ -1422,7 +1434,7 @@ let SHD=null;/* a nyitott műszak-oldal napja: render() után frissül, ha közb
 function openShift(d,re){SHD=d;const e=eff(d),c=calc(d),dt=pd(d);
   /* leadott / lemondott napon az eredeti idő (áthúzva) és az akkori szűrés: ne „Nincs pontos idő”, „0 + 0 óra” és a nap összes embere */
   let oe=null,oc=null;if(e.canc){const o=OV[d]?{a:tmin(OV[d].a),b:tmin(OV[d].b)}:spec(DATA.shifts[d],d);if(!o.bad){let b=o.b;if(b<=o.a)b+=1440;oe={a:o.a,b:o.b};oc={e:oe,end:b,mins:b-o.a}}}
-  const sv=svFor(d,oe||e,oc||c),src=e.canc?{"kép":"Nem szerepelsz a végleges beosztásban","leadva":"Leadtad, valaki elvitte","kézi":"Lemondtad"}[e.canc]||"Lemondtad":e.own?"Kézzel átírtad":IMG[d]&&!e.est?"A végleges beosztás képéről":e.est?"Becsült idő ("+kind(DATA.shifts[d])+"), a pontoshoz töltsd be a képet":"Az Excelből";
+  const sv=svFor(d,oe||e,oc||c),src=e.canc?{"kép":"Nem szerepelsz a végleges beosztásban","leadva":LBY[d]?`Leadva – ${LBY[d]} vitte el`:"Leadtad, valaki elvitte","kézi":"Lemondtad"}[e.canc]||"Lemondtad":e.own?"Kézzel átírtad":IMG[d]&&!e.est?"A végleges beosztás képéről":e.est?"Becsült idő ("+kind(DATA.shifts[d])+"), a pontoshoz töltsd be a képet":"Az Excelből";
   /* teljes oldal (nem alsó lap): iOS 26-on az alsó lapok alja a képernyő alja fölött végződik */
   $("pShT").textContent=hday(d);
   $("pShB").innerHTML=`<h2 class="psh">${HU_DL[dt.getDay()]}, ${hday(d)}</h2><p class="note psr">${liveNow().d===d?"most zajlik":rel(d)}${isHol(d)?' · <span class="hg">ünnepnap, dupla bér</span>':""}</p>
@@ -1647,7 +1659,7 @@ $("list").addEventListener("click",ev=>{
   const ld=ev.target.closest("[data-lead]"),ua=ev.target.closest("[data-unadd]");
   if(ld){openLead(ld.dataset.lead);return}
   if(ua){const d=ua.dataset.unadd,x=ADD[d]||{};delete ADD[d];ls.set("mm.add",ADD);
-    if("prev" in x){if(x.prev!=null)DATA.shifts[d]=x.prev;else delete DATA.shifts[d];if(x.prevCanc){CANC[d]=x.prevCanc;ls.set("mm.canc",CANC)}
+    if("prev" in x){if(x.prev!=null)DATA.shifts[d]=x.prev;else delete DATA.shifts[d];if(x.prevCanc)setCanc(d,x.prevCanc)
       /* a felvett műszakra írt kézi idő a felvétellel együtt megy; a korábbi kézi idő visszajön */
       if(x.prevOv)OV[d]=x.prevOv;else delete OV[d];ls.set("mm.ov",OV)}
     else{const xs=X&&extract(X,S.name);if(xs){if(xs.shifts[d])DATA.shifts[d]=xs.shifts[d];else delete DATA.shifts[d]}else{const mx=((DATA.xm||{})[d]||[]).find(p=>norm(p[0])===norm(S.name||""));if(mx)DATA.shifts[d]=mx[1];else delete DATA.shifts[d]}}
@@ -1656,8 +1668,8 @@ $("list").addEventListener("click",ev=>{
     if(!(d in DATA.shifts)||eff(d).bad)calCancel([d],um);else toast(um);return}
   if(cn){openCanc(cn.dataset.cnc);return}
   const sw=ev.target.closest("[data-swc]");
-  if(sw){const d=sw.dataset.swc;CANC[d]=CANC[d]==="leadva"?"kézi":"leadva";ls.set("mm.canc",CANC);openEdit=null;render();toast(CANC[d]==="leadva"?"Átírva: leadtad.":"Átírva: lemondtad.");return}
-  if(un){const d=un.dataset.unc;CANC[d]=0;ls.set("mm.canc",CANC);openEdit=null;render();toast(expOf(d).length||d<today?"Visszaállítva":"Visszaállítva. A Naptárba gombbal beteheted.");return}
+  if(sw){const d=sw.dataset.swc;if(CANC[d]==="leadva"){setCanc(d,"kézi");openEdit=null;render();toast("Átírva: lemondtad.")}else openGone(d);return}
+  if(un){const d=un.dataset.unc;setCanc(d,0);openEdit=null;render();toast(expOf(d).length||d<today?"Visszaállítva":"Visszaállítva. A Naptárba gombbal beteheted.");return}
   if(r){edToggle(r.dataset.ed)}
 });
 $("addsh").onclick=()=>openAdd();
@@ -2366,7 +2378,7 @@ function slides(w){const nw=s=>`<span class="wnw">${s}</span>`,bm=+w.best[0].sli
  w.svs.length&&w.svs[0][1]>=2?`<div class="k">A műszakvezetőid</div><div class="t" style="margin-top:0">Ők voltak a legtöbbször az SV-d</div><div class="lst">${w.svs.map(([n,c],i)=>`<div><span>${i+1}. ${esc(n)}</span><span>${c}×</span></div>`).join("")}</div>`:"",
  w.fav?`<div class="k">✦</div><div class="n" data-c="${w.fav}">0</div><div class="t">alkalommal dolgoztál ${esc(first(S.fav))} mellett.</div><div class="s">Csak hogy tudd.</div>`:"",
  w.hol&&!(px>0)?`<div class="k">Ünnepnapon is ott voltál</div><div class="n" data-c="${w.hol}">0</div><div class="t">ünnepnapi műszak, ${nw(ft(w.holx))} pótlékkal.</div>`:"",
- w.lead||w.took?`<div class="k">Leadtad, felvetted</div><div class="wduo"><div><div class="n" data-c="${w.lead}">0</div><div class="s">leadva</div></div><div><div class="n" data-c="${w.took}">0</div><div class="s">felvéve</div></div></div><div class="t">${w.took>w.lead?`${w.took-w.lead} műszakkal többet vittél el, mint amennyit leadtál. A csapat köszöni.`:w.took<w.lead?"Néha neked kellett szabadnap – ezért van a csoport.":"Pont annyit vettél fel, amennyit leadtál."}</div>`:"",
+ w.lead||w.took?`<div class="k">Leadtad, felvetted</div><div class="wduo"><div><div class="n" data-c="${w.lead}">0</div><div class="s">leadva</div></div><div><div class="n" data-c="${w.took}">0</div><div class="s">felvéve</div></div></div><div class="t">${w.took>w.lead?`${w.took-w.lead} műszakkal többet vittél el, mint amennyit leadtál. A csapat köszöni.`:w.took<w.lead?"Néha neked kellett szabadnap – ezért van a műszakleadás csatorna.":"Pont annyit vettél fel, amennyit leadtál."}</div>`:"",
  w.rq?`<div class="k">Beírtad, megkaptad</div><div class="n" data-c="${Math.min(100,Math.round(w.gt/w.rq*100))}" data-p>0</div><div class="t">ennyi beírt napodból lett műszak.</div><div class="s">${w.gt} nap a ${w.rq} beírtból.</div>`:"",
  w.ach.length?`<div class="k">Jelvények éve</div><div class="n" data-c="${w.ach.length}">0</div><div class="t">jelvényt szereztél idén.</div><div class="wach">${w.ach.slice(0,8).map((a,i)=>`<i class="t-${a[4]}" style="--k:${i};--tc:${(TIER[a[4]]||TIER.b)[1]}" title="${esc(a[2])}">${achIc(a[0])}</i>`).join("")}${w.ach.length>8?`<i class="more" style="--k:8">+${w.ach.length-8}</i>`:""}</div><div class="s">A legfényesebb: ${nw(esc(w.ach[0][2]))} (${TN[w.ach[0][4]]||"bronz"}).</div>`:"",
  days>0?`<div class="k">Az első és az utolsó</div><div class="n" data-c="${days}">0</div><div class="t">nap telt el az első és az utolsó műszakod között.</div><div class="s">${nw(hday(w.first))} → ${nw(hday(w.last))}</div>`:"",
@@ -2473,8 +2485,8 @@ function openMShare(m0){const ms=[...new Set(Object.keys(DATA.shifts).map(d=>d.s
 $("hist").addEventListener("click",e=>{if(e.target.closest("#hsh"))openMShare(cur)});
 
 /* mentés */
-$("bk").onclick=()=>{S.bk=1;ls.set("mm.set",S);const data={app:"mozi",v:11,at:today,S,DATA,OV,EXP,NOTES,SV,IMG,CANC,LEAD,ADD,ACHD,ACHS:ls.get("mm.achs",null),GAMT:ls.get("mm.gamt",""),GOALS:ls.get("mm.goals",null),GSEL:ls.get("mm.gsel",0)};const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`mozi-mentes-${today}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Mentés kész. Tedd el a Fájlok appba.")};
-$("rs").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="mozi"||!o.S)throw 0;ls.set("mm.set",o.S);ls.set("mm.data",o.DATA||{});ls.set("mm.ov",o.OV||{});ls.set("mm.exp",o.EXP||{});ls.set("mm.notes",o.NOTES||{});ls.set("mm.sv",o.SV||{});ls.set("mm.img",o.IMG||{});ls.set("mm.canc",o.CANC||{});ls.set("mm.lead",o.LEAD||{});ls.set("mm.add",o.ADD||{});/* jelvények dátumai, „Új” jelölés, Cél összeg (régebbi mentésben nincs, ilyenkor maradnak) */if(o.ACHD)ls.set("mm.ach2",o.ACHD);if(o.ACHS)ls.set("mm.achs",o.ACHS);if(o.GAMT!=null)ls.set("mm.gamt",o.GAMT);/* elnevezett célok; régi mentésnél az egyetlen összegből (GAMT) épül újra */if(Array.isArray(o.GOALS)&&o.GOALS.length){ls.set("mm.goals",o.GOALS);ls.set("mm.gsel",Math.min(o.GOALS.length-1,Math.max(0,+o.GSEL||0)))}else if(o.GAMT!=null){try{localStorage.removeItem("mm.goals");localStorage.removeItem("mm.gsel")}catch(x){}}toast("Visszaállítva");setTimeout(()=>location.reload(),700)}catch(x){toast("Ez nem Mozi mentésfájl.")}});
+$("bk").onclick=()=>{S.bk=1;ls.set("mm.set",S);const data={app:"mozi",v:11,at:today,S,DATA,OV,EXP,NOTES,SV,IMG,CANC,LEAD,LBY,ADD,ACHD,ACHS:ls.get("mm.achs",null),GAMT:ls.get("mm.gamt",""),GOALS:ls.get("mm.goals",null),GSEL:ls.get("mm.gsel",0)};const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`mozi-mentes-${today}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Mentés kész. Tedd el a Fájlok appba.")};
+$("rs").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="mozi"||!o.S)throw 0;ls.set("mm.set",o.S);ls.set("mm.data",o.DATA||{});ls.set("mm.ov",o.OV||{});ls.set("mm.exp",o.EXP||{});ls.set("mm.notes",o.NOTES||{});ls.set("mm.sv",o.SV||{});ls.set("mm.img",o.IMG||{});ls.set("mm.canc",o.CANC||{});ls.set("mm.lead",o.LEAD||{});ls.set("mm.lby",o.LBY||{});ls.set("mm.add",o.ADD||{});/* jelvények dátumai, „Új” jelölés, Cél összeg (régebbi mentésben nincs, ilyenkor maradnak) */if(o.ACHD)ls.set("mm.ach2",o.ACHD);if(o.ACHS)ls.set("mm.achs",o.ACHS);if(o.GAMT!=null)ls.set("mm.gamt",o.GAMT);/* elnevezett célok; régi mentésnél az egyetlen összegből (GAMT) épül újra */if(Array.isArray(o.GOALS)&&o.GOALS.length){ls.set("mm.goals",o.GOALS);ls.set("mm.gsel",Math.min(o.GOALS.length-1,Math.max(0,+o.GSEL||0)))}else if(o.GAMT!=null){try{localStorage.removeItem("mm.goals");localStorage.removeItem("mm.gsel")}catch(x){}}toast("Visszaállítva");setTimeout(()=>location.reload(),700)}catch(x){toast("Ez nem Mozi mentésfájl.")}});
 
 applyAcc();drawSw();
 if(!ls.get("mm.expfix93",0)){EXP={};ls.set("mm.exp",EXP);ls.set("mm.expfix93",1)}
