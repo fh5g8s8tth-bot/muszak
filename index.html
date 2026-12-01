@@ -32,10 +32,27 @@ const CHANGES=[
 {v:"12.6.1",t:["Alsó sáv igazítás"]},
 {v:"12.6",t:["Képernyő-mérő"]},
 {v:"12.5",t:["Alsó lap javítás"]},
+{v:"12.4",d:"2026-11-20",t:["Gombsorrend próba"]},
 {v:"12.3",t:["Gyorsabb","Naptártörlés","10 javítás"]},
 {v:"12.2",t:["Gyorsabb indulás","Jelvény-csík","Új jelvények"]},
 {v:"12.1",t:["Dátummező","Megkapott napok"]},
-{v:"12",t:["Üveg fejléc","Haladáscsík","Következő műszak","Rugós gombok","Üres állapotok"]}];
+{v:"12",t:["Üveg fejléc","Haladáscsík","Következő műszak","Rugós gombok","Üres állapotok"]},
+{v:"11.9",d:"2026-11-19",t:["Nyári nyitás","Hétköznapi nyitás"]},
+{v:"11.8",t:["Leadtam / lemondtam","Átváltó gomb"]},
+{v:"11.7",d:"2026-11-19",t:["Hibajavítások","Helyes toldalékok","Mégsem vettem fel","Pontosabb naptár"]},
+{v:"11.6",t:["Elvitték","E-mail a mozinak"]},
+{v:"11.5",t:["Műszakleadás","Műszakfelvétel"]},
+{v:"11.4",t:["Forgalombecslés ki"]},
+{v:"11.3",t:["Forgalombecslés"]},
+{v:"11.2",d:"2026-11-19",t:["Cellánkénti képolvasás","Hétköznapi nyitás","Naptár-fájl","Névválasztó"]},
+{v:"11.1",d:"2026-11-18",t:["Beosztás képről","Naptárba választó","Új jelvényikonok","SV TYPE szint","Nagyítás tiltva"]},
+{v:"9.2",d:"2026-11-18",t:["Jelvények fül","Most dolgozol","Új indító jegy","Fekvő helyzet takaró"]},
+{v:"8",d:"2026-11-18",t:["Előző hónaphoz képest","Melyik napra érdemes","Jegyzetek","Beírási emlékeztető"]},
+{v:"7.6",d:"2026-11-18",t:["Oldalbeúszás","Rajzolt jegy","Keresett felirat"]},
+{v:"7.4",d:"2026-11-18",t:["Lumen név","Figyelmeztető munkatárs"]},
+{v:"7.2",d:"2026-11-18",t:["Hónapváltó animáció","Időmező-javítás"]},
+{v:"7.1",d:"2026-11-18",t:["Munkatársak fül","Cél fül","Wrapped"]},
+{v:"Kezdetek",d:"2026-11-18",t:["Első változat","Excel-beolvasás","Fizetésszámítás","Naptár-export","Műszak → Mozi","Kiemelő szín"]}];
 </script>
 <script>/* a kiemelő szín már az indító animáció előtt érvényes; sötét módban kicsit világosabb árnyalat */
 function accSet(a){const r=document.documentElement.style;if(document.documentElement.classList.contains("dot"))a=null;/* Dot témában a saját piros a kiemelő */if(a)r.setProperty("--blue",`light-dark(${a},color-mix(in srgb,${a} 82%,#fff))`);else r.removeProperty("--blue")}
@@ -1707,7 +1724,7 @@ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closePage(b.c
 /* Újdonságok: a verziószámra koppintva (a „Made by Claude” 5× titka nem számolja ezt a koppintást) */
 function openNews(){const L=typeof CHANGES!=="undefined"&&Array.isArray(CHANGES)?CHANGES:[];const D=document.documentElement.classList.contains("dot")&&typeof dotNum==="function";
   const dt=s=>{if(!s)return"";const p=String(s).split("-");return p.length===3?`${+p[0]}. ${HU_M[+p[1]-1]} ${+p[2]}.`:esc(s)};
-  $("pNwB").innerHTML=L.length?`<ol class="nwl">${L.map((c,i)=>`<li class="nwv${i?"":" now"}"><div class="nwh"><b class="nwn" aria-label="Lumen v${esc(c.v)}">${D?dotNum(String(c.v),"nwd"):"v"+esc(c.v)}</b>${c.d?`<time datetime="${esc(c.d)}">${dt(c.d)}</time>`:""}${i?"":'<em>jelenlegi</em>'}</div><ul>${(c.t||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></li>`).join("")}</ol>`:'<p class="note">Még nincs bejegyzés.</p>';
+  $("pNwB").innerHTML=L.length?`<ol class="nwl">${L.map((c,i)=>`<li class="nwv${i?"":" now"}"><div class="nwh"><b class="nwn" aria-label="${/^\d/.test(c.v)?"Lumen v":""}${esc(c.v)}">${/^\d/.test(c.v)?(D?dotNum(String(c.v),"nwd"):"v"+esc(c.v)):esc(c.v)}</b>${c.d?`<time datetime="${esc(c.d)}">${dt(c.d)}</time>`:""}${i?"":'<em>jelenlegi</em>'}</div><ul>${(c.t||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></li>`).join("")}</ol>`:'<p class="note">Még nincs bejegyzés.</p>';
   openPage("pNew")}
 {const v=document.querySelector("#made .ver");if(v){v.setAttribute("role","button");v.tabIndex=0;v.setAttribute("aria-label",v.textContent.trim()+" – újdonságok");const go=e=>{e.stopPropagation();openNews()};v.addEventListener("click",go);v.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(e)}})}}
 ["pShift","pMate","pSh","pNew"].forEach(id=>{const p=$(id);let x0=null,y0=0,dx=0,drag=false;
