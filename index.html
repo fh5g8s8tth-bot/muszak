@@ -16,6 +16,7 @@
 <script>/* Újdonságok (Beállítások alján a verziószámra koppintva). Minden kiadásnál EGY új sor a tömb ELEJÉRE:
    {v:"13.3",d:"ÉÉÉÉ-HH-NN",t:["1–2 szavas tétel","…"]}  – 3–6 rövid tétel, valódi név nélkül; a d elhagyható. */
 const CHANGES=[
+{v:"13.9",d:"2026-12-04",t:["Nem nagyítható ellenőrzés","Egyoszlopos névsor","Gombok mindig látszanak","Nyugodt Ünnepnapok"]},
 {v:"13.8",d:"2026-12-04",t:["Gyorsabb képfeldolgozás","Egyenletes számláló","Bármilyen színű kép","Tanult névképek"]},
 {v:"13.7",d:"2026-12-04",t:["Arany Cél gyűrű","Kártya a műszakra","Felvett műszak leadása","Dupla bér jelzés"]},
 {v:"13.6",d:"2026-12-04",t:["Lemezjátszó téma","Saját számok","Háttér-átmenet","Pecsét-jelvények"]},
@@ -147,7 +148,7 @@ header.w{padding-top:calc(env(safe-area-inset-top) + 10px)}
 .it input::-webkit-date-and-time-value{text-align:right}
 .hdr{display:flex;justify-content:space-between;gap:10px}
 .gt{font-size:13px;color:var(--mute);margin:0 6px 7px;font-weight:500}
-.page{position:fixed;inset:0;background:var(--bg);z-index:10;transform:translateX(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.page{position:fixed;inset:0;background:var(--bg);z-index:10;transform:translateX(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
 .page.on{transform:none}
 .ph{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:96px minmax(0,1fr) 96px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:light-dark(#ffffffe6,#000000e6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);margin-bottom:12px}
 .ph b{text-align:center;font-size:17px}
@@ -228,7 +229,15 @@ button.nc{width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:
 .lra svg{width:22px;height:22px;flex:none}.lra.bl{color:var(--blue)}.lra.rd{color:#e5484d}.lra.on{background:var(--blue);color:#fff}
 .ed .lrn{grid-column:1/-1;margin:0}
 /* műszak részletei teljes oldalon (#pShift): a gombok a tartalom végén, nem alulra tapadva */
-#pShift{z-index:10}
+/* az oldal nem görget: fejléc + idő/fizetés kártya fent, a munkatárs-lista belül görget, a gombok a lista alatt (hosszú listánál az oldal aljára kerülnek, a safe area fölé) */
+#pShift{z-index:10;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+#pShift .ph{flex:none}
+#pShift #pShB{flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#pShift .shm{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+#pShift .shm>*{flex:none}
+#pShift .shm>.pcol{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#pShift .shm>.shn{max-height:5.5em;overflow-y:auto;overscroll-behavior:contain}
+#pShift .pshb{flex:none;margin-top:16px}
 /* munkatárs-adatlap teljes oldalon (#pMate): a közös műszakok listája az oldallal együtt görget */
 #pMate .mll{overflow:visible;margin:18px 0 0;padding:0}
 #pMate .mst{margin-top:2px}
@@ -256,6 +265,14 @@ html.dot #made .ver{font-family:var(--dmo)}
 #pSh .pc h3{margin:4px 2px 4px;font-size:28px;font-weight:750;letter-spacing:-.02em}
 #pSh .pc>p{margin:0 2px 16px;color:var(--mute);font-size:14px}
 #pSh .pc .nl{overflow:visible}
+/* iPhone: ne lehessen oldalra húzni és nagyítani (a globális pan-x pan-y itt nem kell); a dátummező és a rács ne legyen szélesebb a képernyőnél */
+#pSh{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
+#pSh .pc{max-width:100%;overflow-x:hidden;box-sizing:border-box}
+#pSh .pc input,#pSh .pc select,#pSh .pc textarea{font-size:16px;min-width:0;max-width:100%;box-sizing:border-box}
+#pSh .pc input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;text-align:left;height:48px;line-height:48px}
+#pSh .pc input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+#pSh .pc label.l{min-width:0}
+#pSh .svr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #pSh .pc .f{margin-top:14px}
 #pSh.kb .pc{padding-bottom:50vh}
 html.dot #pSh .ph{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;background-image:radial-gradient(circle,var(--dfr) 1.1px,transparent 1.5px);background-size:6px 3px;background-repeat:repeat-x;background-position:0 100%}
@@ -653,6 +670,13 @@ label.gear{position:relative;overflow:hidden}label.gear input{position:absolute;
 .nx{background:var(--tint);border-radius:18px;padding:14px 16px}
 .nx .h{font-size:13px;color:var(--mute);margin-bottom:8px}
 .ppl{display:flex;flex-wrap:wrap;gap:8px}
+.pcol{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:2px 14px;overflow:hidden}
+.pcol .pr{display:flex;align-items:baseline;gap:6px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600;min-width:0}
+.pcol .pr:first-child{border-top:0}
+.pcol .pn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcol .pm{font-style:normal;flex:none;color:var(--blue)}
+.pcol .pr.avp .pm{color:var(--warn)}
+.pcol .pr small{margin-left:auto;padding-left:10px;flex:none;color:var(--mute);font-weight:500;font-family:ui-rounded,-apple-system,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pp{background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .sheet .pp:not(.fav):not(.avp){background:var(--card)}
 .pp small{color:var(--mute);font-weight:500;margin-left:4px}
@@ -1466,7 +1490,7 @@ if(document.documentElement.classList.contains("dot")){const sp=document.getElem
   </div>
   <textarea id="ctext" hidden readonly aria-label="Másolandó szöveg"></textarea>
   <p class="note">Éjfél után esti bérrel számol, szünetet nem von le. Egy műszakra koppintva átírhatod az idejét. Minden adat csak ezen a telefonon van.</p>
-  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.8</span></p>
+  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.9</span></p>
 </div></div>
 
 <nav class="tabs" id="tabs"><button class="tb press on" data-v="vHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Főoldal</span></button><button class="tb press" data-v="vMates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg><span>Munkatársak</span></button><button class="tb press" data-v="vGoal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>Cél</span></button><button class="tb press" data-v="vAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Jelvények</span></button><button class="tb press" data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg><span>Beállítások</span></button></nav>
@@ -1612,9 +1636,12 @@ function tmBig(c){if(!dotOn()||c.e.bad)return tmHtml(c);return `<span class="tm 
 /* nagy fizetés-szám: pörgetés közben sima számjegy (gyors), a végértéken Dotban pontmátrix */
 const netHtml=(v,fin)=>(fin&&dotOn()?numG(fmt(v),"dnet"):fmt(v))+"<small>Ft</small>";
 /* munkatársak listája időkkel (lenyitott műszak, részletek ablak, Munkatársak fül) */
-function pplHtml(d,e0,c0){const e=e0||eff(d),c=c0||calc(d),L=(DATA.mates||{})[d]||[],ok=new Set(matesOf(d,e,c).map(norm));const rk=n=>isFv(n)?2:isAv(n)?1:0;
-  const P=L.filter(x=>ok.has(norm(x[0]))).sort((x,y)=>rk(y[0])-rk(x[0])||spec(x[1],d).a-spec(y[1],d).a).map(([n,raw])=>{const o=spec(raw,d),fv=isFv(n),av=isAv(n);return `<span class="pp${fv?" fav":av?" avp":""}">${esc(n)}${fv?" ✦":av?" ⚡":""}<small>${o.bad?esc(raw):hm(o.a)+"–"+(/z$/i.test(raw)?"zárás":hm(o.b))}</small></span>`});
-  return P.length?`<div class="ppl">${P.join("")}</div>`:'<span class="note">Nincs adat arról, ki volt még bent. Ha betöltöd a végleges beosztás képét, itt látszik.</span>'}
+function pplHtml(d,e0,c0,col){const e=e0||eff(d),c=c0||calc(d),L=(DATA.mates||{})[d]||[],ok=new Set(matesOf(d,e,c).map(norm));const rk=n=>isFv(n)?2:isAv(n)?1:0;
+  const P=L.filter(x=>ok.has(norm(x[0]))).sort((x,y)=>rk(y[0])-rk(x[0])||spec(x[1],d).a-spec(y[1],d).a).map(([n,raw])=>{const o=spec(raw,d),fv=isFv(n),av=isAv(n),t=o.bad?esc(raw):hm(o.a)+"–"+(/z$/i.test(raw)?"zárás":hm(o.b));
+    /* col: egyoszlopos sor (műszak oldal), nem pirula */
+    if(col)return `<div class="pr${fv?" fav":av?" avp":""}"><span class="pn">${esc(n)}</span>${fv?'<i class="pm">✦</i>':av?'<i class="pm">⚡</i>':""}${o.bad?"":`<small>${t}</small>`}</div>`;
+    return `<span class="pp${fv?" fav":av?" avp":""}">${esc(n)}${fv?" ✦":av?" ⚡":""}<small>${t}</small></span>`});
+  return P.length?(col?`<div class="pcol">${P.join("")}</div>`:`<div class="ppl">${P.join("")}</div>`):'<span class="note">Nincs adat arról, ki volt még bent. Ha betöltöd a végleges beosztás képét, itt látszik.</span>'}
 /* lenyitott műszaksor: monogramok + ikongombsor; az idő és a jegyzet csak a Szerkesztés / Jegyzet gombra nyílik.
    edMode: null = alap (időtlen napnál magától a Szerkesztés), "t" = idő, "n" = jegyzet, "x" = kifejezetten becsukva */
 let edMode=null,edCur=null;
@@ -1779,12 +1806,12 @@ function openShift(d,re){SHD=d;const e=eff(d),c=calc(d),dt=pd(d);
   /* teljes oldal (nem alsó lap): iOS 26-on az alsó lapok alja a képernyő alja fölött végződik */
   $("pShT").textContent=hday(d);
   $("pShB").innerHTML=`<h2 class="psh">${HU_DL[dt.getDay()]}, ${hday(d)}</h2><p class="note psr">${liveNow().d===d?"most zajlik":rel(d)}${isHol(d)?' · <span class="hg">ünnepnap, dupla bér</span>':""}</p>
-   <div>
+   <div class="shm">
    <div class="shd"><div class="tmb big2">${e.canc?`<span class="tm pcx"><s>${oc?`${hm(oe.a)} – ${hm(oc.end%1440)}`:"Műszak"}</s><span class="x">${CNL[e.canc]||"lemondtad"}</span></span>`:tmBig(c)}</div><div class="nsub">${esc(src)}</div>
    <div class="shg">${e.canc?`<div><span>Fizetés</span><b>0 Ft</b></div><div><span>Eredetileg</span><b>${oc?hrs(oc.mins)+" óra":"–"}</b></div>`:`<div><span>Fizetés</span><b>${e.bad?"–":ft(c.pay)}</b></div><div><span>18:00 előtt / után</span><b>${hrs(c.dm)} + ${hrs(c.em)} óra</b></div>`}</div>
    ${sv.length?`<div class="nsub" style="margin-top:10px"><span class="svt">SV: ${sv.map(esc).join(", ")}</span></div>`:""}</div>
-   <div class="gt" style="margin:14px 2px 8px">${e.canc?`Aznap bent ${d<today?"voltak":"lesznek"} (a te idődben)`:`Veled ${d<today?"dolgozott":"dolgozik"}`}</div>${pplHtml(d,oe,oc)}
-   ${NOTES[d]?`<div class="gt" style="margin:14px 2px 6px">Jegyzet</div><p style="color:var(--ink);margin:0">${esc(NOTES[d])}</p>`:""}
+   <div class="gt" style="margin:14px 2px 8px">${e.canc?`Aznap bent ${d<today?"voltak":"lesznek"} (a te idődben)`:`Veled ${d<today?"dolgozott":"dolgozik"}`}</div>${pplHtml(d,oe,oc,1)}
+   ${NOTES[d]?`<div class="gt" style="margin:14px 2px 6px">Jegyzet</div><p class="shn" style="color:var(--ink);margin:0">${esc(NOTES[d])}</p>`:""}
    </div><div class="f pshb">${d>=today&&!e.bad?`<button class="btn g press" id="shld" style="color:var(--blue)">${LEAD[d]?"Leadás…":"Leadom"}</button>`:""}<button class="btn g press${d>=today&&!e.bad?"":" full"}" id="shed">Szerkesztés</button></div>`;
   if(!re)openPage("pShift");
   /* leadni csak jövőbeli, érvényes műszakot lehet (lemondott/múltbeli napon a gomb félrevezető volt) */
@@ -2095,8 +2122,8 @@ KEYS.forEach(k=>{const el=$("s_"+k);el.addEventListener("change",()=>{const v=el
 
 /* pages */
 const pT={};
-function openPage(id){const p=$(id);clearTimeout(pT[id]);p.hidden=false;p.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add("on")));setTimeout(()=>enter(p.querySelector(".pc")||p),120)}
-function closePage(id){const p=$(id);p.classList.remove("on");pT[id]=setTimeout(()=>p.hidden=true,360)}
+function openPage(id){const p=$(id);clearTimeout(pT[id]);lockScroll(true,id);p.hidden=false;p.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add("on")));setTimeout(()=>enter(p.querySelector(".pc")||p),120)}
+function closePage(id){const p=$(id);lockScroll(false,id);p.classList.remove("on");pT[id]=setTimeout(()=>p.hidden=true,360)}
 $("oHol").onclick=()=>openPage("pHol");$("oTimes").onclick=()=>openPage("pTimes");
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closePage(b.closest(".page").id));
 /* műszak oldal és munkatárs-adatlap: a bal szélről jobbra húzva vissza (mint az iOS-es vissza-húzás) */
@@ -2108,7 +2135,7 @@ function openNews(){const L=typeof CHANGES!=="undefined"&&Array.isArray(CHANGES)
   $("pNwB").innerHTML=L.length?L.map((c,i)=>{const num=/^\d/.test(c.v);return `<section class="nws${i?"":" now"}"><h3><span class="nwn">${num?"v":""}${esc(c.v)}</span>${c.d?` <time datetime="${esc(c.d)}">· ${dt(c.d)}</time>`:""}${i?"":' <small>jelenlegi</small>'}</h3><ul>${(c.t||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>`}).join(""):'<p class="note">Még nincs bejegyzés.</p>';
   openPage("pNew")}
 {const v=document.querySelector("#made .ver");if(v){v.setAttribute("role","button");v.tabIndex=0;v.setAttribute("aria-label",v.textContent.trim()+" – újdonságok");const go=e=>{e.stopPropagation();openNews()};v.addEventListener("click",go);v.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go(e)}})}}
-["pShift","pMate","pSh","pNew"].forEach(id=>{const p=$(id);let x0=null,y0=0,dx=0,drag=false;
+["pShift","pMate","pSh","pNew","pHol"].forEach(id=>{const p=$(id);let x0=null,y0=0,dx=0,drag=false;
  p.addEventListener("touchstart",e=>{const t=e.touches[0];x0=e.touches.length===1&&t.clientX<28?t.clientX:null;y0=t.clientY;dx=0;drag=false},{passive:true});
  p.addEventListener("touchmove",e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;if(!drag){if(dx>10&&Math.abs(t.clientY-y0)<dx){drag=true;p.style.transition="none"}else if(Math.abs(t.clientY-y0)>12){x0=null;return}}if(drag)p.style.transform=`translateX(${Math.max(0,dx)}px)`},{passive:true});
  const end=()=>{if(x0==null)return;x0=null;if(!drag)return;p.style.transition="";if(dx>innerWidth*.3){p.style.transform="translateX(100%)";if(id==="pSh")closeSheet();else closePage(id);setTimeout(()=>p.style.transform="",380)}else p.style.transform=""};
@@ -2116,7 +2143,9 @@ function openNews(){const L=typeof CHANGES!=="undefined"&&Array.isArray(CHANGES)
 /* sheet */
 let onClose=null,shT,sheetLock=false,lockY=0,shRet=null;
 /* háttér rögzítése, amíg nyitva az ablak: így a billentyűzet nem rángatja el az oldalt */
-function lockScroll(on){const b=document.body.style;if(on){if(b.position==="fixed")return;lockY=scrollY;b.position="fixed";b.top=-lockY+"px";b.left="0";b.right="0"}else if(b.position==="fixed"){b.position="";b.top="";b.left="";b.right="";scrollTo(0,lockY)}}
+/* több tulajdonos (lap, teljes oldalak): a háttér addig marad rögzítve, amíg bármelyik nyitva van; a görgetési hely pontosan visszaáll */
+const LKS=new Set();
+function lockScroll(on,key="sheet"){const b=document.body.style;if(on){LKS.add(key);if(b.position==="fixed")return;lockY=scrollY;b.position="fixed";b.top=-lockY+"px";b.left="0";b.right="0"}else{LKS.delete(key);if(LKS.size)return;if(b.position==="fixed"){b.position="";b.top="";b.left="";b.right="";scrollTo(0,lockY)}}}
 /* az ablak mindig a billentyűzet fölött marad, és kereséskor nem változik a magassága */
 const VV=window.visualViewport;
 function fitSheet(){const sh=$("sheet");if(sh.hidden)return;if(typeof fixGap==="function")fixGap();if(!VV){return}/* csak a valódi billentyűzetet vesszük figyelembe; iOS-en a kezdőképernyős appban pár tucat pont eltérés billentyűzet nélkül is van, ettől lógott fent a sheet alja */
