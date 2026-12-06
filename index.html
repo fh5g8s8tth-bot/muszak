@@ -16,51 +16,52 @@
 <script>/* Újdonságok (Beállítások alján a verziószámra koppintva). Minden kiadásnál EGY új sor a tömb ELEJÉRE:
    {v:"13.3",d:"ÉÉÉÉ-HH-NN",t:["1–2 szavas tétel","…"]}  – 3–6 rövid tétel, valódi név nélkül; a d elhagyható. */
 const CHANGES=[
-{v:"13.10",d:"2026-12-05",t:["Új Statisztika","Órák grafikon","Munkatársak száma","Gombok mindig alul","Nem zsugorodó háttér"]},
-{v:"13.9",d:"2026-12-04",t:["Nem nagyítható ellenőrzés","Egyoszlopos névsor","Gombok mindig látszanak","Nyugodt Ünnepnapok"]},
-{v:"13.8",d:"2026-12-04",t:["Gyorsabb képfeldolgozás","Egyenletes számláló","Bármilyen színű kép","Tanult névképek"]},
-{v:"13.7",d:"2026-12-04",t:["Arany Cél gyűrű","Kártya a műszakra","Felvett műszak leadása","Dupla bér jelzés"]},
-{v:"13.6",d:"2026-12-04",t:["Lemezjátszó téma","Saját számok","Háttér-átmenet","Pecsét-jelvények"]},
-{v:"13.5.1",d:"2026-12-03",t:["Hónapnyíl javítva","Dátummezők","Másolás-ikon","Takarítás"]},
-{v:"13.5",d:"2026-12-01",t:["Discord-leadás","Cím másolása","Discord-felismerés","Ki vitte el?","Hónapnevek"]},
-{v:"13.4",d:"2026-12-01",t:["Ünnepnapok 30 napra","Pirulás hónapválasztó","Nincs alsó sáv","Középre nyíló ablakok","Letisztult Újdonságok"]},
-{v:"13.3",d:"2026-11-30",t:["7 új Wrapped-dia","Wrapped dec. 31. 23:00","Újdonságok oldal"]},
-{v:"13.2",d:"2026-11-30",t:["Csak sötét mód","Teljes oldalak","Excel nélkül","Év-nézet","Ünnepnapok oldal","Havi kép"]},
-{v:"13.1",d:"2026-11-29",t:["Beosztás képből","Egysoros szalag","Naptár ikon","Jobb képolvasás","Hibajavítások"]},
-{v:"13.0.1",t:["Cache-javítás"]},
-{v:"13",t:["Dot téma","Pontmátrix számok","Pöttyös érmek"]},
-{v:"12.9.2",t:["Simább lenyitás"]},
-{v:"12.9.1",t:["Egységes üveg","Gördülékenyebb sor"]},
-{v:"12.9",t:["Lebegő fejléc","Műszak-oldal","Rugós sorok"]},
-{v:"12.8",t:["Két meglepetés"]},
-{v:"12.7",t:["Új kinézet","Lebegő tab bar","Popcorn-arany","Elnevezett célok","Munkatárs-adatlap","Fémes érmek"]},
-{v:"12.6.4",t:["Mérő kivéve"]},
-{v:"12.6.3",t:["Alsó sáv próba"]},
-{v:"12.6.2",t:["Alsó sáv mérés"]},
-{v:"12.6.1",t:["Alsó sáv igazítás"]},
-{v:"12.6",t:["Képernyő-mérő"]},
-{v:"12.5",t:["Alsó lap javítás"]},
-{v:"12.4",d:"2026-11-20",t:["Gombsorrend próba"]},
-{v:"12.3",t:["Gyorsabb","Naptártörlés","10 javítás"]},
-{v:"12.2",t:["Gyorsabb indulás","Jelvény-csík","Új jelvények"]},
-{v:"12.1",t:["Dátummező","Megkapott napok"]},
-{v:"12",t:["Üveg fejléc","Haladáscsík","Következő műszak","Rugós gombok","Üres állapotok"]},
-{v:"11.9",d:"2026-11-19",t:["Nyári nyitás","Hétköznapi nyitás"]},
-{v:"11.8",t:["Leadtam / lemondtam","Átváltó gomb"]},
-{v:"11.7",d:"2026-11-19",t:["Hibajavítások","Helyes toldalékok","Mégsem vettem fel","Pontosabb naptár"]},
-{v:"11.6",t:["Elvitték","E-mail a mozinak"]},
-{v:"11.5",t:["Műszakleadás","Műszakfelvétel"]},
-{v:"11.4",t:["Forgalombecslés ki"]},
-{v:"11.3",t:["Forgalombecslés"]},
-{v:"11.2",d:"2026-11-19",t:["Cellánkénti képolvasás","Hétköznapi nyitás","Naptár-fájl","Névválasztó"]},
-{v:"11.1",d:"2026-11-18",t:["Beosztás képről","Naptárba választó","Új jelvényikonok","SV TYPE szint","Nagyítás tiltva"]},
-{v:"9.2",d:"2026-11-18",t:["Jelvények fül","Most dolgozol","Új indító jegy","Fekvő helyzet takaró"]},
-{v:"8",d:"2026-11-18",t:["Előző hónaphoz képest","Melyik napra érdemes","Jegyzetek","Beírási emlékeztető"]},
-{v:"7.6",d:"2026-11-18",t:["Oldalbeúszás","Rajzolt jegy","Keresett felirat"]},
-{v:"7.4",d:"2026-11-18",t:["Lumen név","Figyelmeztető munkatárs"]},
-{v:"7.2",d:"2026-11-18",t:["Hónapváltó animáció","Időmező-javítás"]},
-{v:"7.1",d:"2026-11-18",t:["Munkatársak fül","Cél fül","Wrapped"]},
-{v:"Kezdetek",d:"2026-11-18",t:["Első változat","Excel-beolvasás","Fizetésszámítás","Naptár-export","Műszak → Mozi","Kiemelő szín"]}];
+{v:"13.11",d:"2026-12-06",t:["A Munkatársak fülön fent a következő műszakjaid látszanak, blokkokban.","Az első blokk nyitva van, a többi összecsukva; a dátumra koppintva megnyílik a műszak.","Alatta a teljes munkatárs-lista, kereshető, és mellette a „legközelebb” dátum.","A munkatárs lapján látod a következő műszakjait, a közös napok „veled” jelöléssel.","A lapon az is megvan, melyik napokon és mikor szokott dolgozni."]},
+{v:"13.10",d:"2026-12-05",t:["A Statisztika tetején választhatsz: ez a hónap, idén vagy összes.","Új oszlopdiagram mutatja az órákat és a műszakokat.","A sima munkatársaknál már csak a számuk látszik, nem a névsor.","A műszak oldalán a gombok mindig láthatók, alul.","Ablaknyitáskor a főoldal háttere már nem zsugorodik össze."]},
+{v:"13.9",d:"2026-12-04",t:["Az ellenőrző oldalon a kép nem nagyítható és nem húzható oldalra.","A műszak oldalán a munkatársak egyoszlopos listában vannak.","A gombok mindig látszanak, a lista belül görget.","Az Ünnepnapok oldalról is vissza lehet húzni a bal szélről."]},
+{v:"13.8",d:"2026-12-04",t:["A beosztás képének feldolgozása sokkal gyorsabb, kb. 2 másodperc.","A folyamatjelző egyenletesen halad.","A kép színétől függetlenül működik a beolvasás.","Az app megtanulja a már jóváhagyott neveket, így a következő kép még gyorsabb."]},
+{v:"13.7",d:"2026-12-04",t:["Ha teljesül a célod, a gyűrű arany lesz, és kiírja: „Megvan!”.","A Munkatársak fülön a következő műszakod kártyája megnyitja a műszak részleteit.","A felvett műszakot is le lehet adni vagy lemondani.","A dupla béres műszakon arany sáv és ×2 jelzés van."]},
+{v:"13.6",d:"2026-12-04",t:["Új harmadik téma érkezett: Lemezjátszó, a Beállítások → Megjelenés alatt.","A Lemezjátszó témának saját, vékony vonalas számai vannak.","A hátteret két szín közti átmenettel te állíthatod, készen kapható színekkel.","A jelvények ebben a témában pecsét kinézetűek."]},
+{v:"13.5.1",d:"2026-12-03",t:["A hónapválasztó mögé koppintva egyszerre bezár és lapoz is.","A Beállításokban a dátummezők már nem vágódnak le.","A „kimásolva” üzenet másolás-ikont kapott.","Apró kódtakarítás történt."]},
+{v:"13.5",d:"2026-12-01",t:["A műszakleadás a Discordra készült: külön másolható a cím és a szöveg.","Az app felismeri a Discordból bemásolt üzenetet is.","Ha elvitték a műszakot, megkérdezi, ki vitte el.","A leadott műszak részleteinél látszik, ki vitte el.","A hónapneveket magyarul és angolul is érti."]},
+{v:"13.4",d:"2026-12-01",t:["Az Ünnepnapok oldal csak a következő 30 nap ünnepnapjait mutatja.","A hónapválasztó kisebb lett, pirula alakú gombokkal.","Nem tapad semmi a képernyő aljához.","Az ablakok középen nyílnak meg.","Az Újdonságok oldal letisztult."]},
+{v:"13.3",d:"2026-11-30",t:["A Wrapped 7 új diával bővült, például nyitós-zárós arány és a jelvények éve.","A Wrapped dec. 31. 23:00-tól látszik a főoldalon.","Új Újdonságok oldal: a Beállítások alján a verziószámra koppintva nyílik."]},
+{v:"13.2",d:"2026-11-30",t:["A világos mód megszűnt, az app mindig sötét.","A műszak és a munkatárs részletei teljes oldalon nyílnak az alsó lapok helyett.","Excel nélkül is el lehet indulni, egy beosztás-képpel.","A fejlécben a hónapra koppintva év és hónap is választható.","Az Ünnepnapok oldal új, átláthatóbb lett.","A hónapról képet lehet készíteni és megosztani."]},
+{v:"13.1",d:"2026-11-29",t:["A heti beosztás mostantól a képből jön, az Excel csak a régi adatokhoz kell.","Az „Írj beót!” szalag egy sorban mutatja a határidőt.","A „Naptárba” gomb csak ikon lett.","A kép beolvasása gyengébb képnél is jobban működik.","Több hibát javítottunk."]},
+{v:"13.0.1",t:["Javítottuk a gyorsítótárat, hogy ne töröljön másik oldal adatot."]},
+{v:"13",t:["Új Dot téma, Nothing-ihletésű kinézettel, a Beállításokban választható.","A Dot témában a számok pontmátrixból vannak.","Az érmek és a haladáscsík is pöttyös."]},
+{v:"12.9.2",t:["A műszaksor lenyitása simább, gyors koppintgatásnál sem akad."]},
+{v:"12.9.1",t:["A fejléc pirulái és az alsó sáv egyforma üveghatású.","A lenyíló sor animációja gördülékenyebb."]},
+{v:"12.9",t:["A főoldal fejlécében három lebegő pirula van.","A műszak részletei teljes oldalon nyílnak meg.","A lenyitott műszaksor rugósan csúszik le és vissza."]},
+{v:"12.8",t:["Zárás után éjszaka megnyitva az indító képernyő elsötétül.","Ritkán popcorndoboz jelenik meg az indításkor."]},
+{v:"12.7",t:["Új, lágyabb kinézet árnyékos kártyákkal.","Az alsó sáv lebegő pirula lett csúszó jelölővel.","Új popcorn-arany szín a pénzes pillanatokhoz.","Akár 3 elnevezett célt is megadhatsz.","Munkatársakhoz külön adatlap tartozik.","A jelvények fémes érmek lettek."]},
+{v:"12.6.4",t:["Kivettük a képernyő-mérőt, mert az alsó sáv hibája weben nem javítható."]},
+{v:"12.6.3",t:["Visszavettük az alsó sáv eltolását, és másik megoldást próbáltunk."]},
+{v:"12.6.2",t:["Az alsó sáv méretét gyakrabban újraszámolja az app."]},
+{v:"12.6.1",t:["Az alsó elemek igazítása a képernyő aljához."]},
+{v:"12.6",t:["Rejtett képernyő-mérő került a Beállításokba a hiba kereséséhez."]},
+{v:"12.5",t:["A műszak részleteinek alsó lapja iPhone-on már nem lóg fent."]},
+{v:"12.4",d:"2026-11-20",t:["Kipróbáltuk a lenyitott sor gombjainak más sorrendjét."]},
+{v:"12.3",t:["Gyorsabb a hónapváltás és a megjelenítés.","Leadáskor vagy lemondáskor a naptárból is törölhető az esemény.","Tíz apróbb hibát javítottunk."]},
+{v:"12.2",t:["Az indulás mindig gyorsabb lett.","A jelvényeknél a csík megnyitáskor feltöltődik.","Az új jelvények „Új” címkét kapnak."]},
+{v:"12.1",t:["A dátummező már nem csúszik el iPhone-on.","A Statisztikában kiválasztható, mennyi időt nézzen a Megkapott napok."]},
+{v:"12",t:["A fejléc üveghatású lett, és görgetéskor vele marad.","A fizetés alatt haladáscsík mutatja, mennyit kerestél már.","A következő műszak nagy kiemelt kártyán látszik.","A gombok rugósan nyomódnak.","Az üres oldalakon kis rajz látszik."]},
+{v:"11.9",d:"2026-11-19",t:["Nyári szünetben hétköznap is hétvégi nyitás jár.","Iskolaidőben a hétköznapi nyitás 11 és 18 óra között van."]},
+{v:"11.8",t:["A lenyitott sorban a Lemondtam / leadtam gomb választót nyit.","A lemondott műszakot egy gombbal át lehet váltani leadottra vagy fordítva."]},
+{v:"11.7",d:"2026-11-19",t:["Több hibát javítottunk a műszakleadásnál és -felvételnél.","A nevek utáni magyar toldalékok helyesek.","A „Mégsem vettem fel” visszaállítja az előző állapotot.","A naptáresemények pontosabbak."]},
+{v:"11.6",t:["Ha elvitték a műszakot, az app e-mailt ír a mozinak.","Az e-mail szövege a megszokott stílusban készül."]},
+{v:"11.5",t:["Műszakot ki lehet írni leadásra.","Más műszakját fel is lehet venni."]},
+{v:"11.4",t:["Kivettük a forgalombecslést."]},
+{v:"11.3",t:["Rövid ideig volt egy forgalombecslés."]},
+{v:"11.2",d:"2026-11-19",t:["A beosztás képét cellánként olvassa, ezért pontosabb.","Új hétköznapi nyitás időpont.","A naptár-fájl iPhone-on is megnyílik.","Új névválasztó."]},
+{v:"11.1",d:"2026-11-18",t:["A beosztást képről is be lehet olvasni.","A Naptárba gomb választót kapott.","Új jelvényikonok és egy új szint.","A nagyítás le van tiltva."]},
+{v:"9.2",d:"2026-11-18",t:["Új Jelvények fül.","A „Most dolgozol” jelzés megjelenik, ha épp műszakban vagy.","Új indító jegy-animáció.","Fekvő helyzetben takaró kéri, hogy fordítsd álló helyzetbe."]},
+{v:"8",d:"2026-11-18",t:["A fizetésnél látod az előző hónaphoz képesti változást.","Megmutatja, melyik napra érdemes beírni.","A műszakokhoz jegyzetet lehet írni.","Beírási emlékeztető jelent meg."]},
+{v:"7.6",d:"2026-11-18",t:["Az oldalak beúsznak váltáskor.","A jegy rajzolt lett.","Átírtuk a „Keresett” feliratot."]},
+{v:"7.4",d:"2026-11-18",t:["Az app neve Lumen lett.","Beállítható egy figyelmeztetésre kijelölt munkatárs."]},
+{v:"7.2",d:"2026-11-18",t:["A hónapváltás animált lett.","Javítottuk az időmezőket."]},
+{v:"7.1",d:"2026-11-18",t:["Új Munkatársak fül.","Új Cél fül.","Megjelent a Wrapped."]},
+{v:"Kezdetek",d:"2026-11-18",t:["Elkészült az első változat.","Beolvassa a heti Excel beosztást.","Kiszámolja a fizetést.","Naptárba lehet exportálni a műszakokat.","A neve Műszakról Mozira változott.","Választható kiemelő szín."]}];
 </script>
 <script>/* a kiemelő szín már az indító animáció előtt érvényes; sötét módban kicsit világosabb árnyalat */
 function accSet(a){const r=document.documentElement.style;if(document.documentElement.classList.contains("dot"))a=null;/* Dot témában a saját piros a kiemelő */if(document.documentElement.classList.contains("lj")&&typeof ljAcc==="function"){ljAcc(a);return}if(a)r.setProperty("--blue",`light-dark(${a},color-mix(in srgb,${a} 82%,#fff))`);else r.removeProperty("--blue")}
@@ -706,6 +707,28 @@ label.gear{position:relative;overflow:hidden}label.gear input{position:absolute;
 .mlr b{display:block;font-weight:600}.mlr small{display:block;font-size:12px;color:var(--mute)}
 .mlr .r{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
 .mlr.f b{color:var(--blue)}.mlr.f .r{color:var(--ink)}
+.tgb{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.tgb+.tgb{margin-top:8px}
+.tgh{display:flex;align-items:stretch;min-height:52px}
+.tgh button{background:none;border:0;color:var(--ink);font:inherit;padding:0 16px;display:flex;align-items:center;gap:8px;min-width:0;text-align:left;cursor:pointer}
+.tgm{flex:1 1 auto}.tgm b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgc{flex:none;color:var(--mute);font-size:13px;font-weight:600}
+.tgc .chv{font-style:normal;font-size:20px;line-height:1;transition:transform .2s;transform:rotate(90deg)}
+.tgb.on .tgc .chv{transform:rotate(-90deg)}
+.tgx{padding:0 2px 6px}
+.tgx .pcol{background:none;box-shadow:none;border-radius:0;padding:0 14px}
+.tgx .pcol .pr:first-child{border-top:1px solid var(--line)}
+html.dot .tgb,html.lj .tgb{background:transparent;border:1px solid var(--line);box-shadow:none}
+html.lj .tgb{border-radius:0}
+.wbar{display:flex;gap:6px;align-items:flex-end;height:96px;background:var(--card);border-radius:16px;padding:10px 12px 8px;box-shadow:0 0 0 1px var(--line)}
+.wb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%;gap:3px}
+.wb em{font-style:normal;font-size:11px;color:var(--mute);height:13px;font-variant-numeric:tabular-nums}
+.wb .wc{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.wb .wc i{display:block;width:70%;max-width:26px;background:var(--mute);opacity:.55;border-radius:4px}
+.wb.top .wc i{background:var(--blue);opacity:1}
+.wb small{font-size:11px;color:var(--mute);font-weight:600}
+html.lj .wb .wc i,html.dot .wb .wc i{border-radius:0}
+.wsl{margin:8px 6px 0}.wsl b{color:var(--ink)}
 .nx{background:var(--tint);border-radius:18px;padding:14px 16px}
 .nx .h{font-size:13px;color:var(--mute);margin-bottom:8px}
 .ppl{display:flex;flex-wrap:wrap;gap:8px}
@@ -1422,8 +1445,8 @@ if(document.documentElement.classList.contains("dot")){const sp=document.getElem
 </div>
 
 <div class="view" id="vMates"><div class="vh w"><h1>Munkatársak</h1></div><main class="w">
-  <section class="m0"><h2>Következő műszakodon</h2><div id="mnext"></div></section>
-  <section><h2>Akikkel a legtöbbet dolgozol</h2><div class="mqs" id="mqs"><input type="search" id="mq" placeholder="Munkatárs keresése" autocomplete="off"></div><div class="grp mt" id="mtop"></div><p class="note" id="mnote"></p></section>
+  <section class="m0"><h2>Hamarosan együtt</h2><div id="mnext"></div></section>
+  <section><h2>Minden munkatárs</h2><div class="mqs" id="mqs"><input type="search" id="mq" placeholder="Munkatárs keresése" autocomplete="off"></div><div class="grp mt" id="mtop"></div><p class="note" id="mnote"></p></section>
 </main></div>
 
 <div class="view" id="vGoal"><div class="vh w"><h1>Cél</h1></div><main class="w">
@@ -1525,7 +1548,7 @@ if(document.documentElement.classList.contains("dot")){const sp=document.getElem
   </div>
   <textarea id="ctext" hidden readonly aria-label="Másolandó szöveg"></textarea>
   <p class="note">Éjfél után esti bérrel számol, szünetet nem von le. Egy műszakra koppintva átírhatod az idejét. Minden adat csak ezen a telefonon van.</p>
-  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.10</span></p>
+  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.11</span></p>
 </div></div>
 
 <nav class="tabs" id="tabs"><button class="tb press on" data-v="vHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Főoldal</span></button><button class="tb press" data-v="vMates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg><span>Munkatársak</span></button><button class="tb press" data-v="vGoal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>Cél</span></button><button class="tb press" data-v="vAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Jelvények</span></button><button class="tb press" data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg><span>Beállítások</span></button></nav>
@@ -2831,33 +2854,50 @@ function dnum(s,c){s=String(s);if(!(isDot()||isLJ())||typeof numG!=="function")r
 function mateStats(){const M={};const ds=Object.keys(DATA.shifts).sort();
   for(const d of ds){if(CANC[d])continue;const e=eff(d),c=calc(d);for(const n of matesOf(d,e,c)){const k=norm(n);const o=M[k]=M[k]||{n,k,past:0,fut:0,last:null,next:null,ds:[],fd:[]};if(d<today){o.past++;o.last=d;o.ds.push(d)}else{o.fut++;if(!o.next)o.next=d;o.fd.push(d)}}}
   return Object.values(M)}
+/* „Hamarosan együtt”: a következő (max. 6) ismert műszakod, napi blokkokban; az első nyitva, a többi lenyitható */
+let mOpen=null;
+const hs=m=>m%60?hm(m):String(Math.floor(m/60)%24);/* rövid idő: 18, 22:30 */
+const mUp=()=>Object.keys(DATA.shifts).filter(d=>d>=today&&!eff(d).bad&&!isDone(d)).sort();
+function renderMNext(){
+  const B=mUp().filter(d=>matesOf(d,eff(d),calc(d)).length).slice(0,6);
+  if(!B.length){$("mnext").innerHTML=`<div class="empty">${emptyArt("ticket","Nincs ismert közös műszak","A betöltött beosztásban a következő műszakjaidhoz nincs munkatárs.")}</div>`;return}
+  if(mOpen===null)mOpen=new Set([B[0]]);
+  $("mnext").innerHTML=B.map(d=>{const e=eff(d),c=calc(d),n=matesOf(d,e,c).length,on=mOpen.has(d),n0=dd(today,d),r=n0===0?"Ma":n0===1?"Holnap":hday(d);
+    return `<div class="tgb${on?" on":""}" data-d="${d}"><div class="tgh"><button class="tgm press" data-nxs="${d}" aria-label="Műszak részletei: ${hday(d)}"><b>${r} · ${HU_D[pd(d).getDay()]} · ${hs(e.a)}–${hs(c.end%1440)}</b></button><button class="tgc press" data-tg="${d}" aria-expanded="${on}" aria-label="Munkatársak mutatása"><span>${n} munkatárs</span><i class="chv" aria-hidden="true">›</i></button></div><div class="tgx"${on?"":" hidden"}>${pplHtml(d,e,c,1)}</div></div>`}).join("")}
 function renderMates(){
-  const fut=Object.keys(DATA.shifts).filter(d=>d>=today&&!eff(d).bad&&!isDone(d)).sort();
   if(!DATA.at){$("mnext").innerHTML=`<div class="empty">${emptyArt("people","Még nincsenek munkatársak","Töltsd be a beosztást a főoldalon.")}</div>`;$("mtop").innerHTML="";$("mnote").textContent="";return}
-  if(fut.length){const d=fut[0],e=eff(d),c=calc(d);
-    $("mnext").innerHTML=`<div class="nx" data-nxs="${d}" role="button" tabindex="0" style="cursor:pointer" aria-label="Műszak részletei: ${hday(d)}"><div class="h">${(()=>{const L=svFor(d,e,c);return L.length?`<span class="svt">SV: ${L.map(esc).join(", ")}</span> · `:""})()}${HU_DL[pd(d).getDay()]}, ${hday(d)} · ${hm(e.a)}–${hm(c.end%1440)} · ${rel(d)}</div>${pplHtml(d,e,c,1)}</div>`}
-  else $("mnext").innerHTML=`<div class="empty">${emptyArt("ticket","Nincs következő műszakod","A betöltött beosztásban már nincs több.")}</div>`;
+  renderMNext();renderMList()}
+function renderMList(){
+  if(!DATA.at)return;
+  /* legközelebbi közös, még hátralévő műszak nevenként */
+  const nxt={};for(const d of mUp()){const e=eff(d),c=calc(d);for(const n of matesOf(d,e,c)){const k=norm(n);if(!nxt[k])nxt[k]=d}}
   const q=norm($("mq").value||"");let L=mateStats().filter(o=>!q||norm(o.n).includes(q)).sort((a,b)=>b.past-a.past||b.fut-a.fut);
   const max=Math.max(1,...L.map(o=>o.past));
-  $("mtop").innerHTML=L.slice(0,q?60:25).map(o=>{const fv=S.fav&&norm(o.n)===norm(S.fav);const sub=[o.last?`utoljára ${hday(o.last)}`:"",o.next?`legközelebb ${hday(o.next)}`:""].filter(Boolean).join(" · ");
-    const D=isDot()||isLJ();return `<div class="mr press${fv?" fav":""}${D?" dm":""}" role="button" tabindex="0" data-mk="${esc(o.k)}">${D?`<i class="mmo" aria-hidden="true">${esc(mono(o.n))}</i>`:""}<span><b>${esc(o.n)}${fv?" ✦":""}</b><small>${sub||"–"}</small></span><span class="bar"><i style="width:${o.past/max*100}%"></i></span><span class="c">${D?dnum(o.past+"×","dmc"):o.past+"×"}</span></div>`}).join("")||'<div class="mr"><span><b>Nincs találat</b></span></div>';
-  $("mnote").textContent="Hány ledolgozott műszakon voltatok egy időben beosztva.";
+  $("mtop").innerHTML=L.map(o=>{const fv=S.fav&&norm(o.n)===norm(S.fav);const nd=nxt[o.k],sub=nd?`legközelebb: ${dd(today,nd)<=1?rel(nd):hday(nd)}`:"";
+    const D=isDot()||isLJ();return `<div class="mr press${fv?" fav":""}${D?" dm":""}" role="button" tabindex="0" data-mk="${esc(o.k)}">${D?`<i class="mmo" aria-hidden="true">${esc(mono(o.n))}</i>`:""}<span><b>${esc(o.n)}${fv?" ✦":""}</b>${sub?`<small>${sub}</small>`:""}</span><span class="bar"><i style="width:${o.past/max*100}%"></i></span><span class="c">${D?dnum(o.past+"×","dmc"):o.past+"×"}</span></div>`}).join("")||'<div class="mr"><span><b>Nincs találat</b></span></div>';
+  $("mnote").textContent="A szám: hány ledolgozott műszakon voltatok egy időben beosztva.";
 }
-$("mq").oninput=renderMates;
-/* munkatárs adatlapja: közös műszakok, első/utolsó/következő közös nap */
-function mateTime(d,k){const x=((DATA.mates||{})[d]||[]).find(z=>norm(z[0])===k);if(!x)return"";const o=spec(x[1],d);return o.bad?esc(x[1]):hm(o.a)+"–"+(/z$/i.test(x[1])?"zárás":hm(o.b))}
-function openMate(k){const o=mateStats().find(z=>z.k===k);if(!o)return;const fv=isFv(o.n),nx=o.fd[0];
-  const tile=(l,v,s,b)=>`<div class="mtl${b?" b":""}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:""}</div>`;
-  const row=(d,f)=>`<div class="mlr${f?" f":""}"><span><b>${hday(d)}</b><small>${HU_DL[pd(d).getDay()]}${f?" · "+rel(d):""}</small></span><span class="r">${mateTime(d,k)||"–"}</span></div>`;
-  const rows=[...o.fd.map(d=>row(d,1)),...o.ds.slice().reverse().map(d=>row(d,0))].join("");
+$("mq").oninput=renderMList;
+/* munkatárs adatlapja: következő műszakai, mikor szokott dolgozni, közös műszakok száma */
+const HU_WD=["H","K","Sze","Cs","P","Szo","V"];
+function mateDays(k){const R=[];for(const d of Object.keys(DATA.mates||{}).sort()){const x=DATA.mates[d].find(z=>norm(z[0])===k);if(!x)continue;const o=spec(x[1],d);R.push({d,o,raw:x[1]})}return R}
+function openMate(k){const o=mateStats().find(z=>z.k===k);if(!o)return;const fv=isFv(o.n),A=mateDays(k);
+  const tm=z=>z.o.bad?esc(z.raw):hm(z.o.a)+"–"+(/z$/i.test(z.raw)?"zárás":hm(z.o.b));
+  const up=A.filter(z=>z.d>=today).slice(0,8),past=A.filter(z=>z.d<today);
+  const row=z=>{const mine=DATA.shifts[z.d]&&!eff(z.d).bad;return `<div class="mlr${mine?" f":""}"><span><b>${hday(z.d)}</b><small>${HU_DL[pd(z.d).getDay()]}${mine?" · veled":""}</small></span><span class="r">${tm(z)}</span></div>`};
+  /* a hét napjai (H–V) a múltbeli napokból + jellemző kezdés */
+  const W=[0,0,0,0,0,0,0],S3=[0,0,0];let ns=0;
+  for(const z of past){W[(pd(z.d).getDay()+6)%7]++;if(!z.o.bad){ns++;S3[z.o.a<720?0:z.o.a<1020?1:2]++}}
+  const wm=Math.max(1,...W),slot=ns?["Nyitás","Napközben","Este–zárás"][S3.indexOf(Math.max(...S3))]:"";
+  const bars=past.length?`<div class="wbar">${W.map((v,i)=>`<div class="wb${v===Math.max(...W)&&v?" top":""}"><em>${v||""}</em><span class="wc"><i style="height:${v?Math.max(8,v/wm*100):3}%"></i></span><small>${HU_WD[i]}</small></div>`).join("")}</div>${slot?`<p class="note wsl">Többnyire: <b>${slot}</b></p>`:""}`:`<p class="note">Még nincs ledolgozott napja az adatokban.</p>`;
   /* teljes oldalon (#pMate), nem alsó lapon: iOS 26-on a sheet alja nem ér le a képernyő aljáig */
-  $("pMB").innerHTML=`<h2 class="psh">${isDot()||isLJ()?`<i class="mmo mb" aria-hidden="true">${esc(mono(o.n))}</i>`:""}${esc(o.n)}${fv?" ✦":""}</h2><p class="note psr">${o.past?`${o.past} közös ledolgozott műszak`:"Még nem dolgoztatok együtt"}${o.fut?` · ${o.fut} beosztva`:""}</p>
-   <div class="mst">${tile("Közös műszak",dnum(o.past+"×","dmt"),"",1)}${tile("Következő közös",nx?hday(nx):"–",nx?rel(nx):"nincs beosztva")}${tile("Első közös",o.ds[0]?hday(o.ds[0]):"–",o.ds[0]?HU_DL[pd(o.ds[0]).getDay()]:"")}${tile("Utolsó közös",o.last?hday(o.last):"–",o.last?HU_DL[pd(o.last).getDay()]:"")}</div>
-   <div class="mll">${rows?`<div class="mlh">Közös műszakok · az ő ideje</div><div class="grp">${rows}</div>`:""}</div>`;openPage("pMate")}
+  $("pMB").innerHTML=`<h2 class="psh">${isDot()||isLJ()?`<i class="mmo mb" aria-hidden="true">${esc(mono(o.n))}</i>`:""}${esc(o.n)}${fv?" ✦":""}</h2><p class="note psr">${o.past?`${o.past} közös ledolgozott műszak`:"Még nem dolgoztatok együtt"}</p>
+   <div class="mll"><div class="mlh">Következő műszakai</div>${up.length?`<div class="grp">${up.map(row).join("")}</div>`:`<p class="note">Nincs ismert következő műszakja.</p>`}<p class="note">Csak a feltöltött hetekből látszik.</p></div>
+   <div class="mll"><div class="mlh">Mikor szokott dolgozni</div>${bars}</div>`;openPage("pMate")}
 $("mtop").addEventListener("click",e=>{const r=e.target.closest("[data-mk]");if(r)openMate(r.dataset.mk)});
-/* „Következő műszakodon” kártya: koppintásra a műszak részletei (teljes oldal) */
-$("mnext").addEventListener("click",e=>{const r=e.target.closest("[data-nxs]");if(r)openShift(r.dataset.nxs)});
-$("mnext").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest("[data-nxs]");if(r){e.preventDefault();openShift(r.dataset.nxs)}});
+/* blokk: a dátum/idő a műszak részleteit nyitja, a „N munkatárs” + nyíl lenyit/becsuk */
+$("mnext").addEventListener("click",e=>{const r=e.target.closest("[data-nxs]");if(r){openShift(r.dataset.nxs);return}
+  const t=e.target.closest("[data-tg]");if(!t)return;const b=t.closest(".tgb"),on=b.classList.toggle("on");b.querySelector(".tgx").hidden=!on;t.setAttribute("aria-expanded",on);if(mOpen){on?mOpen.add(t.dataset.tg):mOpen.delete(t.dataset.tg)}});
 $("mtop").addEventListener("keydown",e=>{const r=e.target.closest("[data-mk]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMate(r.dataset.mk)}});
 /* ragadós kereső: ha odaért a tetejére, üveghátteret kap (a státuszsáv alá is) */
 {const q=$("mqs");let t=null;addEventListener("scroll",()=>{if(view!=="vMates")return;if(t===null)t=parseFloat(getComputedStyle(q).top)||0;q.classList.toggle("stk",q.getBoundingClientRect().top<=t+.5)},{passive:true})}
