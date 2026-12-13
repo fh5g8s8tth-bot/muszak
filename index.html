@@ -16,6 +16,7 @@
 <script>/* Újdonságok (Beállítások alján a verziószámra koppintva). Minden kiadásnál EGY új sor a tömb ELEJÉRE:
    {v:"13.3",d:"ÉÉÉÉ-HH-NN",t:["1–2 szavas tétel","…"]}  – 3–6 rövid tétel, valódi név nélkül; a d elhagyható. */
 const CHANGES=[
+{v:"13.12",d:"2026-12-13",t:["A Discordról készült képernyőképet is feltöltheted a beosztáskép gombjával.","Az app kiolvassa, ki adta le a műszakot, ki vitte el, melyik napon és mikor.","Mentés után a beosztásban az elvivő szerepel a leadó helyett.","A műszak oldalán látod az aznapi cseréket, és vissza is vonhatod őket.","Ha te adtad le vagy te vitted el, a saját leadás vagy felvétel nyílik meg kitöltve."]},
 {v:"13.11",d:"2026-12-06",t:["A Munkatársak fülön fent a következő műszakjaid látszanak, blokkokban.","Az első blokk nyitva van, a többi összecsukva; a dátumra koppintva megnyílik a műszak.","Alatta a teljes munkatárs-lista, kereshető, és mellette a „legközelebb” dátum.","A munkatárs lapján látod a következő műszakjait, a közös napok „veled” jelöléssel.","A lapon az is megvan, melyik napokon és mikor szokott dolgozni."]},
 {v:"13.10",d:"2026-12-05",t:["A Statisztika tetején választhatsz: ez a hónap, idén vagy összes.","Új oszlopdiagram mutatja az órákat és a műszakokat.","A sima munkatársaknál már csak a számuk látszik, nem a névsor.","A műszak oldalán a gombok mindig láthatók, alul.","Ablaknyitáskor a főoldal háttere már nem zsugorodik össze."]},
 {v:"13.9",d:"2026-12-04",t:["Az ellenőrző oldalon a kép nem nagyítható és nem húzható oldalra.","A műszak oldalán a munkatársak egyoszlopos listában vannak.","A gombok mindig látszanak, a lista belül görget.","Az Ünnepnapok oldalról is vissza lehet húzni a bal szélről."]},
@@ -1548,7 +1549,7 @@ if(document.documentElement.classList.contains("dot")){const sp=document.getElem
   </div>
   <textarea id="ctext" hidden readonly aria-label="Másolandó szöveg"></textarea>
   <p class="note">Éjfél után esti bérrel számol, szünetet nem von le. Egy műszakra koppintva átírhatod az idejét. Minden adat csak ezen a telefonon van.</p>
-  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.11</span></p>
+  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.12</span></p>
 </div></div>
 
 <nav class="tabs" id="tabs"><button class="tb press on" data-v="vHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Főoldal</span></button><button class="tb press" data-v="vMates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg><span>Munkatársak</span></button><button class="tb press" data-v="vGoal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>Cél</span></button><button class="tb press" data-v="vAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Jelvények</span></button><button class="tb press" data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg><span>Beállítások</span></button></nav>
@@ -1571,10 +1572,18 @@ let CANC=ls.get("mm.canc",{});
 let LEAD=ls.get("mm.lead",{}),ADD=ls.get("mm.add",{});
 /* LBY: leadott műszakoknál ki vitte el {dátum → név} (mm.lby, a mentésben is) */
 let LBY=ls.get("mm.lby",{});
+/* SWP: munkatársak közti műszakcserék a Discord-képről {dátum → [{from,to,a(leadta),b(elvitte),t,ok,pg,pt}]}; a DATA.mates-re íródik, a nyers IMG érintetlen */
+let SWP=ls.get("mm.swp",{});
 /* minden CANC-írás ezen megy: ha a műszak már nem „leadva”, a „ki vitte el” név is törlődik */
 const setCanc=(d,v)=>{CANC[d]=v;ls.set("mm.canc",CANC);if(v!=="leadva"&&d in LBY){delete LBY[d];ls.set("mm.lby",LBY)}};
 const CNL={"kép":"nem szerepelsz a végleges beosztásban","leadva":"leadtad","kézi":"lemondtad"};
-function applyAdd(){DATA.mates=DATA.mates||{};for(const d of Object.keys(ADD)){const x=ADD[d];DATA.shifts[d]=`${x.a}-${x.b}`;if(!(DATA.mates[d]||[]).length&&(DATA.xm||{})[d])DATA.mates[d]=DATA.xm[d].filter(p=>norm(p[0])!==norm(S.name||""))}}
+function applyAdd(){DATA.mates=DATA.mates||{};for(const d of Object.keys(ADD)){const x=ADD[d];DATA.shifts[d]=`${x.a}-${x.b}`;if(!(DATA.mates[d]||[]).length&&(DATA.xm||{})[d])DATA.mates[d]=DATA.xm[d].filter(p=>norm(p[0])!==norm(S.name||""))}applySwp()}
+/* cserék rávezetése: a leadó bejegyzése helyére a vivő kerül; ha a leadó nincs a listán, a vivő csak hozzáadódik. Idempotens (applyImg/applyAdd után is lefut). pg/pt = az eredeti bejegyzések a visszavonáshoz; ok = a kép már a cserét mutatja */
+function applySwp(){DATA.mates=DATA.mates||{};let ch=0;for(const d of Object.keys(SWP)){const L=(DATA.mates[d]||[]).slice();for(const s of SWP[d]){const gk=norm(s.a),tk=norm(s.b),gi=L.findIndex(x=>norm(x[0])===gk),ti=L.findIndex(x=>norm(x[0])===tk);
+    if(s.pg===undefined){s.pg=gi>=0?L[gi]:null;s.pt=ti>=0?L[ti]:null;ch=1}
+    const I=typeof IMG!=="undefined"&&IMG[d];if(I&&(I.ppl||[]).length>=8&&!s.ok){const ip=I.ppl.map(p=>norm(p.n));if(ip.includes(tk)&&!ip.includes(gk)){s.ok=1;ch=1}}
+    const e=[s.b,`${s.from}-${s.to}`];if(gi>=0){if(ti>=0)L.splice(gi,1);else L[gi]=e}else if(ti<0)L.push(e)}
+   DATA.mates[d]=L}if(ch)ls.set("mm.swp",SWP)}
 let NOTES=ls.get("mm.notes",{}),OV=ls.get("mm.ov",{}),EXP=ls.get("mm.exp",{}),openEdit=null,shown=0,X=null;
 const HU_M=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
 const HU_HOZ=["januárhoz","februárhoz","márciushoz","áprilishoz","májushoz","júniushoz","júliushoz","augusztushoz","szeptemberhez","októberhez","novemberhez","decemberhez"];
@@ -1843,10 +1852,11 @@ function parsePost(s){const t=String(s||"").toLowerCase().replace(/[–—]/g,"-
    else{const W=[["vasárnap",0],["hétfő",1],["kedd",2],["szerd",3],["csütörtök",4],["péntek",5],["szombat",6]].find(([w])=>t.includes(w));if(W){const n=(W[1]-NOW.getDay()+7)%7;d=addD(today,n)}}}
   let a=null,b=null;for(const q of t.matchAll(/(\d{1,2})(?:[:.](\d{2}))?\s*-\s*(\d{1,2}(?:[:.]\d{2})?|z)(?![\d.])/g)){const h=+q[1];if(h<6||h>23)continue;a=pad(h)+":"+(q[2]||"00");b=q[3]==="z"?"z":(()=>{const[x,y]=q[3].split(/[:.]/);return +x<=24?pad(+x%24)+":"+(y||"00"):null})();if(b)break}
   return{d,a,b,terem:/teremfigyel/.test(t)}}
-function openAdd(){openSheet(`<h3>Felvettem egy műszakot</h3><p>Ha a Discordon vitted el, másold be ide a leadási üzenetet, és kitöltöm belőle.</p>
+function openAdd(pre){openSheet(`<h3>Felvettem egy műszakot</h3><p>Ha a Discordon vitted el, másold be ide a leadási üzenetet, és kitöltöm belőle.</p>
   <div style="overflow:auto;min-height:0"><textarea id="ap" rows="3" placeholder="pl. Sziasztok! Vihető a pénteki (11.20) 18-23 műszakom!" style="font:16px -apple-system,system-ui,sans-serif;border-radius:14px;padding:10px 14px;margin-bottom:10px"></textarea>
   <div class="f ed" style="padding:0"><label class="l full">Nap<input type="date" id="ad" value="${addD(today,1)}"></label><label class="l">Kezdés<input type="time" id="aa" value="18:00"></label><label class="l">Vége<input type="time" id="ab" value="23:00"></label><label class="zt"><input type="checkbox" id="az"> Zárásig (vége: ${S.z})</label></div></div>
   <button class="btn press" id="aok" style="margin-top:12px;flex:none">Hozzáadás</button>`,()=>{
+   if(pre){$("ad").value=pre.d;$("aa").value=pre.a;if(pre.b==="z"){$("az").checked=true;$("ab").value=S.z}else $("ab").value=pre.b}
    $("ap").oninput=()=>{const r=parsePost($("ap").value);if(r.d)$("ad").value=r.d;if(r.a)$("aa").value=r.a;if(r.b){$("az").checked=r.b==="z";$("ab").value=r.b==="z"?S.z:r.b}};
    $("ab").oninput=()=>{$("az").checked=false};$("az").onchange=()=>{if($("az").checked)$("ab").value=S.z};
    $("aok").onclick=()=>{const d=$("ad").value,a=$("aa").value,b=$("az").checked?"z":$("ab").value;if(!d||!a||!b){toast("Add meg a napot és az időt.");return}
@@ -1869,9 +1879,10 @@ function openShift(d,re){SHD=d;const e=eff(d),c=calc(d),dt=pd(d);
    <div class="shd"><div class="tmb big2">${e.canc?`<span class="tm pcx"><s>${oc?`${hm(oe.a)} – ${hm(oc.end%1440)}`:"Műszak"}</s><span class="x">${CNL[e.canc]||"lemondtad"}</span></span>`:tmBig(c)}</div><div class="nsub">${esc(src)}</div>
    <div class="shg">${e.canc?`<div><span>Fizetés</span><b>0 Ft</b></div><div><span>Eredetileg</span><b>${oc?hrs(oc.mins)+" óra":"–"}</b></div>`:`<div><span>Fizetés</span><b>${e.bad?"–":ft(c.pay)}</b></div><div><span>18:00 előtt / után</span><b>${hrs(c.dm)} + ${hrs(c.em)} óra</b></div>`}</div>
    ${sv.length?`<div class="nsub" style="margin-top:10px"><span class="svt">SV: ${sv.map(esc).join(", ")}</span></div>`:""}</div>
-   <div class="gt" style="margin:14px 2px 8px">${e.canc?`Aznap bent ${d<today?"voltak":"lesznek"} (a te idődben)`:`Veled ${d<today?"dolgozott":"dolgozik"}`}</div>${pplHtml(d,oe,oc,1)}
+   <div class="gt" style="margin:14px 2px 8px">${e.canc?`Aznap bent ${d<today?"voltak":"lesznek"} (a te idődben)`:`Veled ${d<today?"dolgozott":"dolgozik"}`}</div>${pplHtml(d,oe,oc,1)}${swpHtml(d)}
    ${NOTES[d]?`<div class="gt" style="margin:14px 2px 6px">Jegyzet</div><p class="shn" style="color:var(--ink);margin:0">${esc(NOTES[d])}</p>`:""}
    </div><div class="f pshb">${d>=today&&!e.bad?`<button class="btn g press" id="shld" style="color:var(--blue)">${LEAD[d]?"Leadás…":"Leadom"}</button>`:""}<button class="btn g press${d>=today&&!e.bad?"":" full"}" id="shed">Szerkesztés</button></div>`;
+  $("pShB").querySelectorAll("[data-swu]").forEach(b=>b.onclick=()=>{const[x,i]=b.dataset.swu.split("|");swpUndo(x,+i)});
   if(!re)openPage("pShift");
   /* leadni csak jövőbeli, érvényes műszakot lehet (lemondott/múltbeli napon a gomb félrevezető volt) */
   if($("shld"))$("shld").onclick=()=>openLead(d);
@@ -2736,7 +2747,7 @@ function applyImg(){const me=norm(S.name||"");let ch=0;DATA.mates=DATA.mates||{}
    const add=[];Object.values(C).filter(o=>o.d.size>=2).sort((a,b)=>b.d.size-a.d.size).forEach(o=>{if(![...NM,...add].some(x=>lev(strip(x),strip(o.n))<=2))add.push(o.n)});
    DATA.nl=[...(DATA.nl||[]).filter(x=>K.has(norm(x))&&!BL.has(norm(x))),...add];
    DATA.names=[...NM,...add].sort((a,b)=>a.localeCompare(b,"hu"))}
-  ls.set("mm.sv",SV);ls.set("mm.canc",CANC);ls.set("mm.lead",LEAD)}
+  applySwp();ls.set("mm.sv",SV);ls.set("mm.canc",CANC);ls.set("mm.lead",LEAD)}
 
 const strip=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 function fixT(t){t=t.replace(/[.,]/g,":").replace(/^4(\d:)/,"1$1").replace(/^4(\d)$/,"1$1");const m=t.match(/^(\d{1,2}):?(\d{2})$/);if(!m)return null;let h=+m[1];if(h>23)h=+String(h).replace(/^4/,"1");if(h>23)return null;return pad(h)+":"+m[2]}
@@ -2775,7 +2786,9 @@ async function svImport(file){
   TLOG=m=>{if(m.status==="recognizing text"){cur=Math.max(cur,Math.min(hi,lo+(hi-lo)*m.progress));paint()}};
   tm=setInterval(()=>{const cap=lo+(hi-lo)*.9;if(cur<cap){cur+=(cap-cur)*.05;paint()}},100);
   const wp=takeWarm();wp.catch(()=>{});
-  try{stage("Kép előkészítése…",0,6);await yieldUI();const img=await loadImg(file);await yieldUI();let G0=null;try{G0=gridGeo(img)}catch(e){}const A=G0&&G0.sv?null:prepA(img);
+  try{stage("Kép előkészítése…",0,6);await yieldUI();const img=await loadImg(file);await yieldUI();let G0=null;try{G0=gridGeo(img)}catch(e){}    /* nincs beosztás-rács, és sötét a kép: Discord-poszt (műszakcsere) – egy menet, ugyanazzal a workerrel */
+    if(!(G0&&G0.sv)&&dcDark(img)){stage("Szövegfelismerő betöltése…",6,30);w=await wp;stage("Üzenet felismerése…",30,96);await w.setParameters({tessedit_pageseg_mode:"6"});const r=await w.recognize(dcPrep(img));term=true;await w.terminate();clearInterval(tm);cur=100;paint();swpReview(dcParse(r.data.text));return}
+    const A=G0&&G0.sv?null:prepA(img);
     stage("Szövegfelismerő betöltése…",6,14);w=await wp;
     stage("Műszakvezetők felismerése…",14,32);await w.setParameters({tessedit_pageseg_mode:"6"});const r1=await w.recognize(A||topCrop(G0));
     let P=parseSV(r1.data.text);
@@ -2828,13 +2841,87 @@ function svReview(P){
           if(x.l==="Teremfigyelés"||(NS2.has(norm(x.l))&&(I.ppl||[]).some(p=>norm(p.n)===norm(x.l))))it.push({fp:P.nf.fp[x.i],l:x.l})});
         for(let c=0;c<14;c++){const k=c>>1,fp=P.nf.fp[P.nf.n+c];if(!fp||keep.includes(k))continue;const l=((c&1?days[k].n2:days[k].n1)||"").replace(/[^A-Za-zÀ-ž]/g,"").toUpperCase();if(l.length>=2)it.push({fp,l})}
         nfLearn(it)}catch(e){}
-      closeSheet();render();
+      closeSheet();render();{const sd=days.map((x,k)=>addD(s0,k)).filter((d,k)=>!keep.includes(k));setTimeout(()=>swpCheck(sd),2200)}
       /* a képről (jóváhagyással) lemondott napok naptáreseménye is törölhető */
       const kd=P.grid?days.map((x,k)=>addD(s0,k)).filter(d=>CANC[d]==="kép"&&d>=today):[];calCancel(kd,P.grid?"Beosztás a képről elmentve.":"Beosztás elmentve.")};
   },{page:true})}
 /* kétgombos kérdés a lap tetején: true = első gomb, false = második (a lap ilyenkor nyitva marad) */
 function ask2(t,txt,y,n){return new Promise(res=>{const box=document.createElement("div");box.className="askq";box.innerHTML=`<p style="margin:0 0 4px;font-weight:700;color:var(--ink)">${esc(t)}</p><p class="note" style="margin:0 0 10px">${esc(txt)}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px"><button class="btn press">${esc(y)}</button><button class="btn g press">${esc(n)}</button></div>`;
   const ok=$("svok");ok.hidden=true;ok.before(box);const b=box.querySelectorAll("button");const fin=v=>{box.remove();ok.hidden=false;res(v)};b[0].onclick=()=>fin(true);b[1].onclick=()=>fin(false);fitSheet();box.scrollIntoView({block:"nearest"})})}
+
+/* ---- műszakcsere a Discord-képről: egy menet OCR → ki adta le, ki vitte el, melyik nap, mikor ---- */
+/* sötét hátterű kép (Discord): invertálva, szürkén, kicsi képnél felnagyítva megy az OCR-nek */
+function dcDark(img){const c=document.createElement("canvas");c.width=48;c.height=Math.max(1,Math.round(48*img.naturalHeight/img.naturalWidth));const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,c.width,c.height);const p=g.getImageData(0,0,c.width,c.height).data;let s=0;for(let i=0;i<p.length;i+=4)s+=p[i]*.299+p[i+1]*.587+p[i+2]*.114;return s/(p.length/4)<90}
+function dcPrep(img){const sc=Math.max(1,Math.min(3,1800/img.naturalWidth)),W=Math.round(img.naturalWidth*sc),H=Math.round(img.naturalHeight*sc),cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d",{willReadFrequently:true});g.imageSmoothingQuality="high";g.drawImage(img,0,0,W,H);
+  const id=g.getImageData(0,0,W,H),p=id.data;for(let i=0;i<p.length;i+=4){const v=255-(p[i]*299+p[i+1]*587+p[i+2]*114)/1000;p[i]=p[i+1]=p[i+2]=v}g.putImageData(id,0,0);return cv}
+const DC_MO=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
+/* a felismert szövegből: év, a poszt (első üzenet) szerzője, szövege, a nap és az idő, az elvivő */
+function dcParse(txt){
+  const L=String(txt||"").split("\n").map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean);
+  const ys=(String(txt).match(/\b20\d\d\b/g)||[]).map(Number),year=ys.length?ys.sort((a,b)=>ys.filter(v=>v===b).length-ys.filter(v=>v===a).length)[0]:NOW.getFullYear();
+  const NW=/^[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{1,}(?:-[A-ZÁÉÍÓÖŐÚÜŰ]?[a-záéíóöőúüű]+)?$/,TS=/\btegnap\b|\bma\b|\b20\d\d\.\s*\d{1,2}\.\s*\d{1,2}|\b\d{1,2}:\d{2}\b/i;
+  const msgs=[];let sep=null,base=null;
+  for(const ln of L){
+    /* dátumválasztó: „2026. december 12.” / „2026. 12. 10.” */
+    const sm=ln.match(/\b(20\d\d)\.?\s*(?:(\d{1,2})\.|([a-zéáűőúöüóí]{4,10}))\s*(\d{1,2})\./i);
+    if(sm&&!/\d{1,2}:\d{2}/.test(ln)){const mo=sm[2]?+sm[2]:DC_MO.findIndex(x=>x.startsWith(sm[3].toLowerCase().slice(0,4)))+1;if(mo>=1&&mo<=12){sep=`${sm[1]}-${pad(mo)}-${pad(+sm[4])}`;continue}}
+    /* fejlécsor: [pár szemét] Név Név [címke] időbélyeg; az OCR néha összeragasztja a nevet („VezetékKereszt”) vagy elrontja az időt – ilyenkor elég, ha a név ismert */
+    const lS=ln.replace(/([a-záéíóöőúüű])([A-ZÁÉÍÓÖŐÚÜŰ])/g,"$1 $2"),rw=lS.split(" "),tk=rw.map(t=>t.replace(/^[^A-Za-zÀ-ž]+/,"")),i0=tk.findIndex(t=>NW.test(t));
+    let hd=null;if(i0>=0&&i0<=3&&!rw.slice(0,i0).some(t=>/[a-záéíóöőúüű]{3}/i.test(t))){let j=i0;while(j<tk.length&&j-i0<3&&NW.test(tk[j]))j++;if(j-i0>=2){const rest=rw.slice(j).join(" "),nm=tk.slice(i0,j).join(" ");if(TS.test(rest)||/^\W*[A-Z]{1,4}\b/.test(rest)||(rest.length<=40&&dcKnown(nm)))hd={name:nm,rest}}}
+    if(hd){let dt=sep;const dm=hd.rest.match(/\b(20\d\d)\.\s*(\d{1,2})\.\s*(\d{1,2})/);if(dm)dt=`${dm[1]}-${pad(+dm[2])}-${pad(+dm[3])}`;else if(/\btegnap\b/i.test(hd.rest))dt=addD(today,-1);else if(/\bma\b/i.test(hd.rest))dt=today;
+      msgs.push({name:hd.name,dt,body:[]});continue}
+    if(!msgs.length||/@/.test(ln)||/^\s*(?:ÚJ|új)\s*$/.test(ln))continue;
+    msgs[msgs.length-1].body.push(ln)}
+  const R={year,giver:"",taker:"",d:null,a:null,b:null,text:"",n:msgs.length};
+  const post=msgs[0],text=post?post.body.join("\n"):L.join("\n");R.text=text;
+  if(post)R.giver=post.name;
+  base=(post&&post.dt)||sep||today;
+  /* nap: a kiírt (HH.NN.) dátum az elsőbbség, utána holnapi/mai/napnév a poszt napjához képest */
+  const t=text.toLowerCase().replace(/[–—]/g,"-"),by=+base.slice(0,4)||year,fx=(mo,da)=>{let x=`${by}-${pad(mo)}-${pad(da)}`;if(dd(base,x)<-60)x=`${by+1}-${pad(mo)}-${pad(da)}`;return x};
+  const dm=t.match(/(?:^|[^\d])(\d{1,2})\s*[.\/]\s*(\d{1,2})\.?(?![\d:])(?!\s*-\s*(?:\d|z))/);
+  if(dm&&+dm[1]>=1&&+dm[1]<=12&&+dm[2]>=1&&+dm[2]<=31)R.d=fx(+dm[1],+dm[2]);
+  else if(/holnapután/.test(t))R.d=addD(base,2);else if(/holnap/.test(t))R.d=addD(base,1);else if(/\bma\b|\bmai\b/.test(t))R.d=base;
+  else{const W=[["vasárnap",0],["hétfő",1],["kedd",2],["szerd",3],["csütörtök",4],["péntek",5],["szombat",6]].find(([w])=>t.includes(w));if(W)R.d=addD(base,(W[1]-pd(base).getDay()+7)%7);else R.d=parsePost(text).d}
+  const pp=parsePost(text);R.a=pp.a;R.b=pp.b;
+  /* az elvivő: az első későbbi üzenet, ami nem a leadótól jön, és „elviszem / viszem / enyém” (dupla betűk is jók) */
+  const gk=norm(dcName(R.giver)||"");
+  for(const m of msgs.slice(1)){const nm=dcName(m.name);if(norm(nm)===gk||lev(strip(m.name),strip(R.giver))<=1)continue;
+    const b=strip(m.body.join(" ")).replace(/(.)\1+/g,"$1");if(/elvisz|viszem|enyem|enyim/.test(b)){R.taker=m.name;break}}
+  R.giver=dcName(R.giver);R.taker=dcName(R.taker);return R}
+/* név illesztése az ismert nevekhez (Excel + képről tanult + a mentett képek nevei); ha nincs találat, marad a nyers olvasat */
+function dcKnown(n){const c=canon(n);return !!c&&(DATA.names||[]).some(x=>norm(x)===norm(c))&&lev(strip(n),strip(c))<=1}
+function dcName(n){if(!n)return"";const c=canon(n),NM=new Set((DATA.names||[]).map(norm));if(c&&NM.has(norm(c)))return c;
+  const k=strip(n).replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim(),pool=new Set();for(const d in IMG)(IMG[d].ppl||[]).forEach(p=>pool.add(p.n));
+  let best=null,bd=99;pool.forEach(x=>{const v=lev(k,strip(x));if(v<bd){bd=v;best=x}});return best&&bd<=Math.max(1,Math.round(k.length*.15))?best:(c||n)}
+function swpNames(){const s=new Set(DATA.names||[]);for(const d in IMG)(IMG[d].ppl||[]).forEach(p=>s.add(p.n));return[...s].sort((a,b)=>a.localeCompare(b,"hu"))}
+/* ellenőrző oldal: nap, idő, ki adta le, ki vitte el – minden szerkeszthető */
+function swpReview(R){const none=!R.d&&!R.a&&!R.giver&&!R.taker;
+  openSheet(`<h3>Műszakcsere a képről</h3><p>${none?"Nem sikerült kiolvasni a cserét. Töltsd ki kézzel, ami kell.":"Ezt olvastam ki. Ellenőrizd, és ha kell, javítsd."}</p>
+   <div style="overflow:auto;min-height:0"><div class="f ed" style="padding:0"><label class="l full">Nap<input type="date" id="wd" value="${R.d||""}"></label><label class="l">Kezdés<input type="time" id="wa" value="${R.a||""}"></label><label class="l">Vége<input type="time" id="wb" value="${R.b&&R.b!=="z"?R.b:""}"></label><label class="zt"><input type="checkbox" id="wz"${R.b==="z"?" checked":""}> Zárásig</label>
+   <div class="gt full" style="margin:6px 2px 0">Ki adta le</div><button class="btn g press full" id="wg" style="text-align:left">${R.giver?esc(R.giver):"Válassz…"}</button>
+   <div class="gt full" style="margin:6px 2px 0">Ki vitte el</div><button class="btn g press full" id="wt" style="text-align:left">${R.taker?esc(R.taker):"Válassz…"}</button></div></div>
+   <button class="btn press" id="wok" style="margin-top:12px;flex:none">Mentés</button>`,()=>{
+    const grab=()=>{R.d=$("wd").value||null;R.a=$("wa").value||null;R.b=$("wz").checked?"z":($("wb").value||null)};
+    const pick=async k=>{grab();const n=await pickName(swpNames(),k==="giver"?"Ki adta le?":"Ki vitte el?","Válassz a listából, vagy írd be a nevét.",{free:true,cur:R[k]});if(n)R[k]=n;swpReview(R)};
+    $("wg").onclick=()=>pick("giver");$("wt").onclick=()=>pick("taker");
+    $("wb").oninput=()=>{$("wz").checked=false};$("wz").onchange=()=>{if($("wz").checked)$("wb").value=S.z};
+    $("wok").onclick=()=>{grab();if(!R.d||!R.a||!R.b){toast("Add meg a napot és az időt.");return}if(!R.giver||!R.taker){toast("Add meg, ki adta le és ki vitte el.");return}
+      if(norm(R.giver)===norm(R.taker)){toast("A leadó és az elvivő nem lehet ugyanaz.");return}
+      const me=norm(S.name||""),d=R.d;
+      /* ha te vagy az egyik fél, a saját műszakos folyamat viszi tovább (nem munkatársi csere) */
+      if(me&&norm(R.taker)===me){closeSheet();setTimeout(()=>openAdd({d,a:R.a,b:R.b}),260);return}
+      if(me&&norm(R.giver)===me){if(!(d in DATA.shifts)||eff(d).bad){toast("Erre a napra nincs műszakod, nem tudom leadottnak jelölni.");return}
+        closeSheet();setTimeout(()=>{const o=LBY[d];LBY[d]=R.taker;openGone(d);if(o===undefined)delete LBY[d];else LBY[d]=o},260);return}
+      const L=(SWP[d]||[]).filter(s=>!(norm(s.a)===norm(R.giver)&&norm(s.b)===norm(R.taker)));L.push({from:R.a,to:R.b,a:R.giver,b:R.taker,t:Date.now()});SWP[d]=L;ls.set("mm.swp",SWP);
+      applySwp();ls.set("mm.data",DATA);closeSheet();render();if(view==="vMates")renderMates();toast(`Csere elmentve: ${R.giver} → ${R.taker}`)}},{page:true})}
+/* a #pShift „Cserék ezen a napon” listája + visszavonás */
+function swpHtml(d){const L=SWP[d]||[];return L.length?`<div class="gt" style="margin:14px 2px 6px">Cserék ezen a napon</div>${L.map((s,i)=>`<div class="svr" style="grid-template-columns:1fr auto;align-items:center"><span>${esc(s.a)} → ${esc(s.b)}${s.ok?' <small class="note">(a kép is mutatja)</small>':""}</span><button class="btn g press" style="flex:none;padding:8px 14px" data-swu="${d}|${i}">Visszavonás</button></div>`).join("")}`:""}
+function swpUndo(d,i){const s=(SWP[d]||[])[i];if(!s)return;SWP[d].splice(i,1);if(!SWP[d].length)delete SWP[d];ls.set("mm.swp",SWP);
+  const I=IMG[d];if(I&&(I.ppl||[]).length)applyImg();
+  else{const tk=norm(s.b),gk=norm(s.a);let R=(DATA.mates[d]||[]).filter(x=>norm(x[0])!==tk);if(s.pt)R.push(s.pt);if(s.pg&&!R.some(x=>norm(x[0])===gk))R.push(s.pg);DATA.mates[d]=R;applySwp()}
+  ls.set("mm.data",DATA);render();if(view==="vMates")renderMates();toast("Csere visszavonva.")}
+/* friss kép mentése után: ha egy nap képe a cserével ellentétes (a leadó még rajta van, az elvivő nincs), szólunk */
+function swpCheck(ds){for(const d of ds){const I=IMG[d];if(!I||(I.ppl||[]).length<8)continue;const ip=I.ppl.map(p=>norm(p.n));if((SWP[d]||[]).some(s=>ip.includes(norm(s.a))&&!ip.includes(norm(s.b)))){toast(`A kép mást mutat a(z) ${hday(d)} cseréről.`);return}}}
 
 /* tabs */
 let view="vHome";
@@ -3105,8 +3192,8 @@ $("stbo").addEventListener("toggle",()=>{const o=$("stbo").open?1:0;if((S.stBo?1
 $("stgr").addEventListener("click",e=>{const b=e.target.closest("[data-gr]");if(!b)return;S.gr=b.dataset.gr;ls.set("mm.set",S);renderStats()});
 
 /* mentés */
-$("bk").onclick=()=>{S.bk=1;ls.set("mm.set",S);const data={app:"mozi",v:11,at:today,S,DATA,OV,EXP,NOTES,SV,IMG,CANC,LEAD,LBY,ADD,ACHD,ACHS:ls.get("mm.achs",null),GAMT:ls.get("mm.gamt",""),GOALS:ls.get("mm.goals",null),GSEL:ls.get("mm.gsel",0)};const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`mozi-mentes-${today}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Mentés kész. Tedd el a Fájlok appba.")};
-$("rs").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="mozi"||!o.S)throw 0;ls.set("mm.set",o.S);ls.set("mm.data",o.DATA||{});ls.set("mm.ov",o.OV||{});ls.set("mm.exp",o.EXP||{});ls.set("mm.notes",o.NOTES||{});ls.set("mm.sv",o.SV||{});ls.set("mm.img",o.IMG||{});ls.set("mm.canc",o.CANC||{});ls.set("mm.lead",o.LEAD||{});ls.set("mm.lby",o.LBY||{});ls.set("mm.add",o.ADD||{});/* jelvények dátumai, „Új” jelölés, Cél összeg (régebbi mentésben nincs, ilyenkor maradnak) */if(o.ACHD)ls.set("mm.ach2",o.ACHD);if(o.ACHS)ls.set("mm.achs",o.ACHS);if(o.GAMT!=null)ls.set("mm.gamt",o.GAMT);/* elnevezett célok; régi mentésnél az egyetlen összegből (GAMT) épül újra */if(Array.isArray(o.GOALS)&&o.GOALS.length){ls.set("mm.goals",o.GOALS);ls.set("mm.gsel",Math.min(o.GOALS.length-1,Math.max(0,+o.GSEL||0)))}else if(o.GAMT!=null){try{localStorage.removeItem("mm.goals");localStorage.removeItem("mm.gsel")}catch(x){}}toast("Visszaállítva");setTimeout(()=>location.reload(),700)}catch(x){toast("Ez nem Mozi mentésfájl.")}});
+$("bk").onclick=()=>{S.bk=1;ls.set("mm.set",S);const data={app:"mozi",v:11,at:today,S,DATA,OV,EXP,NOTES,SV,IMG,CANC,LEAD,LBY,SWP,ADD,ACHD,ACHS:ls.get("mm.achs",null),GAMT:ls.get("mm.gamt",""),GOALS:ls.get("mm.goals",null),GSEL:ls.get("mm.gsel",0)};const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`mozi-mentes-${today}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast("Mentés kész. Tedd el a Fájlok appba.")};
+$("rs").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="mozi"||!o.S)throw 0;ls.set("mm.set",o.S);ls.set("mm.data",o.DATA||{});ls.set("mm.ov",o.OV||{});ls.set("mm.exp",o.EXP||{});ls.set("mm.notes",o.NOTES||{});ls.set("mm.sv",o.SV||{});ls.set("mm.img",o.IMG||{});ls.set("mm.canc",o.CANC||{});ls.set("mm.lead",o.LEAD||{});ls.set("mm.lby",o.LBY||{});ls.set("mm.swp",o.SWP||{});ls.set("mm.add",o.ADD||{});/* jelvények dátumai, „Új” jelölés, Cél összeg (régebbi mentésben nincs, ilyenkor maradnak) */if(o.ACHD)ls.set("mm.ach2",o.ACHD);if(o.ACHS)ls.set("mm.achs",o.ACHS);if(o.GAMT!=null)ls.set("mm.gamt",o.GAMT);/* elnevezett célok; régi mentésnél az egyetlen összegből (GAMT) épül újra */if(Array.isArray(o.GOALS)&&o.GOALS.length){ls.set("mm.goals",o.GOALS);ls.set("mm.gsel",Math.min(o.GOALS.length-1,Math.max(0,+o.GSEL||0)))}else if(o.GAMT!=null){try{localStorage.removeItem("mm.goals");localStorage.removeItem("mm.gsel")}catch(x){}}toast("Visszaállítva");setTimeout(()=>location.reload(),700)}catch(x){toast("Ez nem Mozi mentésfájl.")}});
 
 applyAcc();drawSw();
 if(!ls.get("mm.expfix93",0)){EXP={};ls.set("mm.exp",EXP);ls.set("mm.expfix93",1)}
