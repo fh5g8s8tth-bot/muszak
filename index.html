@@ -16,6 +16,7 @@
 <script>/* Újdonságok (Beállítások alján a verziószámra koppintva). Minden kiadásnál EGY új sor a tömb ELEJÉRE:
    {v:"13.3",d:"ÉÉÉÉ-HH-NN",t:["1–2 szavas tétel","…"]}  – 3–6 rövid tétel, valódi név nélkül; a d elhagyható. */
 const CHANGES=[
+{v:"13.13",d:"2026-12-15",t:["Megújult az év végi Wrapped, új és játékosabb diákkal.","December 31-én 23 órától nézheted meg a főoldalon."]},
 {v:"13.12.2",d:"2026-12-13",t:["A műszakcserénél választhatod, hogy senki nem vitte el a műszakot.","Ilyenkor a leadó kikerül a beosztásból, és senki nem kerül a helyére.","A műszak oldalán ez is látszik, és vissza is vonhatod."]},
 {v:"13.12.1",d:"2026-12-13",t:["A Discord-képernyőképről akkor is jól olvassa ki a leadót, a napot és az időt, ha a kép kisebb vagy rosszabb minőségű.","A több sorra tört dátumot és a „15-22:30” alakú időt is felismeri.","Ha a képen nincs elvivő, az ellenőrző oldalon te választod ki."]},
 {v:"13.12",d:"2026-12-13",t:["A Discordról készült képernyőképet is feltöltheted a beosztáskép gombjával.","Az app kiolvassa, ki adta le a műszakot, ki vitte el, melyik napon és mikor.","Mentés után a beosztásban az elvivő szerepel a leadó helyett.","A műszak oldalán látod az aznapi cseréket, és vissza is vonhatod őket.","Ha te adtad le vagy te vitted el, a saját leadás vagy felvétel nyílik meg kitöltve."]},
@@ -801,7 +802,8 @@ html.lj .wb .wc i,html.dot .wb .wc i{border-radius:0}
 .wbars i.done b{width:100%}.wbars i.run b{animation:wbar var(--t,6s) linear forwards}
 @keyframes wbar{to{width:100%}}
 .wx{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 20px);right:10px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:30px;cursor:pointer}
-.ws{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:90px 28px 60px;text-align:center}
+.ws{position:absolute;inset:0;z-index:2;display:grid;place-items:start center;padding:clamp(120px,25vh,215px) 28px 40px;text-align:center}/* a címke minden diánál ugyanott kezdődik */
+.ws.wqon{z-index:4;pointer-events:none}.ws .wopt,.ws .wcd,.ws .wbtn,.ws .wdet{pointer-events:auto}
 .ws .k{font-size:15px;font-weight:600;opacity:.8;margin-bottom:10px;animation:wup .5s both}
 .ws .n{font:800 clamp(64px,22vw,110px)/1 var(--num);letter-spacing:-.04em;animation:wpop .7s .1s cubic-bezier(.2,1.4,.4,1) both}
 .ws .n small{font-size:.32em;letter-spacing:0;margin-left:6px}
@@ -847,7 +849,56 @@ html.dot .ws .lst div span:last-child{color:var(--blue)}
 .wach{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:300px;margin:20px auto 2px}
 .wach i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--num);font-style:normal;color:#14110a;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--tc) 55%,#fff),var(--tc) 62%);box-shadow:0 6px 16px -6px var(--tc);animation:wpop .5s calc(.3s + var(--k)*70ms) cubic-bezier(.2,1.4,.4,1) both}
 .wach i svg{width:24px;height:24px}.wach i.t-l{color:#fff}.wach i.more{background:#ffffff26;color:#fff;box-shadow:none}
-@media(prefers-reduced-motion:reduce){.wch,.wch b,.wach i{animation:none}}
+/* Wrapped – tippelős dia */
+.wq{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(320px,84vw);margin:22px auto 0;animation:wup .5s .3s both}
+.wopt{border:0;border-radius:16px;padding:18px 8px;background:#ffffff1f;color:#fff;font:700 19px var(--num);cursor:pointer;transition:background-color .25s,opacity .25s,transform .25s}
+.wopt.ok{background:var(--blue);transform:scale(1.04)}.wopt.no{background:#e5484d99}.wopt.dim{opacity:.4}
+.wqs.res{opacity:1;font-weight:700;font-size:17px;animation:wup .4s both}
+/* Wrapped – Részletek gomb + havi lista (a dián belül, nyitva a lapozás áll) */
+.wbtn{margin-top:18px;border:0;border-radius:999px;padding:10px 22px;background:#ffffff26;color:#fff;font:600 15px var(--num);cursor:pointer;animation:wup .5s .6s both}
+.wrp.wpz .wbars i.run b{animation-play-state:paused}
+.wdet{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px;padding:clamp(120px,25vh,215px) 22px 40px;background:#05060afa;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:wup .3s both}
+.wdet[hidden]{display:none}.wdh{font-size:15px;font-weight:600;opacity:.8}
+.wdl{width:min(340px,92vw);display:grid;gap:6px;overflow:auto;max-height:calc(100% - 80px);font-size:13px}
+.wdl>div{display:grid;grid-template-columns:1.15fr .8fr .6fr 1fr;gap:6px;align-items:baseline;text-align:right;background:#ffffff14;border-radius:10px;padding:9px 10px}
+.wdl>div span:first-child{text-align:left;font-weight:600}.wdl b{font-weight:700}.wdl .wdt{background:color-mix(in srgb,var(--blue) 40%,#ffffff12);font-weight:700}
+/* Wrapped – a csapat kártyái (koppintásra megfordulnak) */
+.wcs{margin-top:18px;display:grid;gap:10px;width:min(320px,84vw);margin-inline:auto;perspective:900px}
+.wcd{position:relative;height:74px;border:0;padding:0;background:none;color:#fff;cursor:pointer;animation:wup .5s calc(.35s + var(--k)*90ms) both;text-align:left}
+.wf.bk{opacity:0}.wcd.fl .wf.f{transform:rotateY(-180deg);opacity:0}.wcd.fl .wf.bk{transform:rotateY(0);opacity:1}/* az átfordulás közepén cserél (a backface-visibility WebKitben nem megbízható) */
+.wf{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:16px;background:#ffffff1f;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity 0s .27s;font-weight:600;font-size:16px}
+.wf.bk{transform:rotateY(180deg);flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;font-size:14px;background:color-mix(in srgb,var(--blue) 38%,#ffffff14)}
+.wf.bk .wnw{font-weight:700}
+.wmg{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--num);font-style:normal;background:var(--blue);color:#fff}
+.wnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wf b{flex:none;color:var(--gold)}
+/* Wrapped – film-plakát */
+.wpst{position:relative;overflow:hidden;width:min(250px,66vw);aspect-ratio:5/7;margin:16px auto 0;border-radius:10px;padding:22px 26px;display:flex;flex-direction:column;align-items:center;text-align:center;background:linear-gradient(165deg,color-mix(in srgb,var(--blue) 80%,#000),#090c1a 72%);box-shadow:0 0 0 1px #ffffff2e,0 18px 44px -12px color-mix(in srgb,var(--gold) 45%,transparent);animation:wpop .7s .15s cubic-bezier(.2,1.2,.4,1) both}
+.wpst::before,.wpst::after{content:"";position:absolute;top:0;bottom:0;width:9px;background:repeating-linear-gradient(#0000 0 7px,#ffffff38 7px 13px) 50% 0/4px 13px repeat-y}.wpst::before{left:3px}.wpst::after{right:3px}
+.wbm{position:absolute;left:0;right:0;top:0;width:100%;height:62%;animation:wup 1s .5s both}.wsn{position:absolute;left:50%;bottom:24%;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--gold) 55%,color-mix(in srgb,var(--gold) 40%,#000));opacity:.9;animation:wpop .8s .6s both}
+.wpst>*:not(.wbm):not(.wsn){position:relative}
+.wp1{font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.75;font-weight:600}
+.wp2{margin-top:auto;margin-bottom:auto;font:800 clamp(22px,7vw,30px)/1.05 var(--num);letter-spacing:-.02em;text-wrap:balance;text-shadow:0 2px 14px #000a;animation:wup .6s .5s both}
+.wp3{font-size:11px;font-style:italic;opacity:.85;margin-bottom:auto;animation:wup .6s .65s both}
+.wp4{margin-top:auto;display:flex;flex-direction:column;gap:2px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;text-shadow:0 1px 8px #000;animation:wup .6s .8s both}
+/* Wrapped – az év naptára */
+.wcal{display:grid;gap:12px;width:min(330px,84vw);margin:20px auto 0;animation:wup .5s .2s both}
+.wcal div{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.wcal i{aspect-ratio:1;border-radius:2px;background:#ffffff1f}.wcal i.x{visibility:hidden}
+.wcal i.o,.wcal i.h{animation:wpop .4s calc(.35s + var(--k)*20ms) cubic-bezier(.2,1.4,.4,1) both}
+.wcal i.o{background:color-mix(in srgb,var(--blue) 72%,#fff);box-shadow:0 0 8px color-mix(in srgb,var(--blue) 60%,transparent)}.wcal i.h{background:var(--gold);box-shadow:0 0 8px color-mix(in srgb,var(--gold) 60%,transparent)}
+/* Wrapped – napszak-gyűrű */
+.wclk{display:block;width:min(270px,72vw);margin:12px auto 0;overflow:visible}
+.wclk line{stroke:color-mix(in srgb,var(--blue) 45%,#ffffff22);stroke-width:8;stroke-linecap:round;stroke-dasharray:1;animation:wdraw .6s calc(.15s + var(--k)*35ms) cubic-bezier(.2,.9,.3,1) both}
+.wclk line.pk{stroke:var(--gold);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold) 70%,transparent))}.wclk line.z{stroke:#ffffff30}
+.wclk text{fill:#ffffff99;font:600 12px var(--num)}
+@keyframes wdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+html.dot .wopt{background:none;border:1px dotted #ffffff60;border-radius:0;font:500 16px var(--mono);text-transform:uppercase}html.dot .wopt.ok{background:none;border:1px solid var(--blue);color:var(--blue);transform:none}html.dot .wopt.no{background:none;border-color:#ffffff30;text-decoration:line-through}
+html.dot .wcal i{border-radius:50%;background:#ffffff26;box-shadow:none}html.dot .wcal i.o{background:var(--blue);box-shadow:none}html.dot .wcal i.h{background:#fff;box-shadow:none}
+html.dot .wclk line{stroke:#ffffff4a;stroke-width:6;stroke-linecap:butt}html.dot .wclk line.pk{stroke:var(--blue);filter:none}html.dot .wclk text{font-family:var(--mono)}
+html.dot .wbtn{border-radius:0;background:none;border:1px dotted #ffffff80;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+html.dot .wdl>div,html.dot .wf{background:none;border-radius:0;border-bottom:1px dotted #ffffff40;font-family:var(--mono)}html.dot .wf.bk{border-bottom-color:var(--blue)}html.dot .wmg{border-radius:0;background:none;border:1px solid var(--blue);color:var(--blue);font-family:var(--mono)}
+html.dot .wpst{border-radius:0;background:#000;box-shadow:0 0 0 1px #ffffff60}html.dot .wbm{display:none}html.dot .wsn{background:var(--blue);border-radius:50%;opacity:1}html.dot .wp2{font-family:var(--mono);font-weight:500;text-transform:uppercase;font-size:clamp(18px,5.6vw,24px)}
+@media(prefers-reduced-motion:reduce){.wch,.wch b,.wach i,.wq,.wcal,.wcal i,.wclk line,.wbtn,.wdet,.wcd,.wpst,.wbm,.wsn,.wp2,.wp3,.wp4{animation:none}.wf{transition:none}}
 /* ugyanezek Dot-ban: pöttyoszlopok, pontozott érmek */
 html.dot .wch b{border-radius:0;background:#ffffff4a;box-shadow:none;-webkit-mask:radial-gradient(circle,#000 2.3px,transparent 2.8px) 50% 100%/8px 8px;mask:radial-gradient(circle,#000 2.3px,transparent 2.8px) 50% 100%/8px 8px}
 html.dot .wch i.pk b{background:var(--blue);box-shadow:none}html.dot .wch i.z b{height:8px;background:#ffffff30}
@@ -1551,7 +1602,7 @@ if(document.documentElement.classList.contains("dot")){const sp=document.getElem
   </div>
   <textarea id="ctext" hidden readonly aria-label="Másolandó szöveg"></textarea>
   <p class="note">Éjfél után esti bérrel számol, szünetet nem von le. Egy műszakra koppintva átírhatod az idejét. Minden adat csak ezen a telefonon van.</p>
-  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.12.2</span></p>
+  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.13</span></p>
 </div></div>
 
 <nav class="tabs" id="tabs"><button class="tb press on" data-v="vHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Főoldal</span></button><button class="tb press" data-v="vMates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg><span>Munkatársak</span></button><button class="tb press" data-v="vGoal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>Cél</span></button><button class="tb press" data-v="vAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Jelvények</span></button><button class="tb press" data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg><span>Beállítások</span></button></nav>
@@ -3050,64 +3101,114 @@ function wrapData(Y){
   ds.forEach(d=>{const c=calc(d);min+=c.mins;gross+=c.pay;ev+=c.em;wd[pd(d).getDay()]++;if(isHol(d)){hol++;holx+=c.hx}});
   const ms=[...new Set(ds.map(d=>d.slice(0,7)))];let net=0,best=null;ms.forEach(m=>{const v=mSum(m).past;net+=v;if(!best||v>best[1])best=[m,v]});
   let st=1,bs=1;for(let i=1;i<ds.length;i++){if(dd(ds[i-1],ds[i])===1){st++;bs=Math.max(bs,st)}else st=1}
-  const C={};ds.forEach(d=>matesOf(d,eff(d),calc(d)).forEach(n=>{const k=norm(n);C[k]=C[k]||[n,0];C[k][1]++}));
-  const top=Object.values(C).sort((a,b)=>b[1]-a[1]).slice(0,3);const fav=S.fav?(C[norm(S.fav)]||[S.fav,0])[1]:0;
+  const C={};ds.forEach(d=>matesOf(d,eff(d),calc(d)).forEach(n=>{const k=norm(n);C[k]=C[k]||[n,0,[]];C[k][1]++;C[k][2].push(d)}));
+  /* a top 3: [név, közös műszakok, első közös nap, leggyakoribb közös hétköznap] */
+  const top=Object.values(C).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,c,L])=>{const q=[0,0,0,0,0,0,0];L.forEach(d=>q[pd(d).getDay()]++);return[n,c,L[0],q.indexOf(Math.max(...q))]});const fav=S.fav?(C[norm(S.fav)]||[S.fav,0])[1]:0;
   const wk=(DATA.weeks||[]).filter(w=>w.start.startsWith(Y+"-")&&w.start<today);const rq=wk.reduce((a,w)=>a+w.req,0),gt=wk.reduce((a,w)=>a+w.got,0);
   /* nyitás / zárás, éjfél utáni percek, esti pótlék (18 után r2−r1, ünnepnapon a szorzóval), SV-k */
-  let ny=0,zz=0,mid=0,evx=0;const SVC={};
+  let ny=0,zz=0,mid=0,evx=0,dayN=0,eveN=0,wkN=0;const SVC={},hb=Array(24).fill(0),mc={};
   ds.forEach(d=>{const c=calc(d),e=eff(d),k=kind(DATA.shifts[d]);if(/^nyitás/.test(k))ny++;if(/zárás/.test(k))zz++;if(c.end>1440)mid+=c.end-Math.max(1440,e.a);
+    /* kezdés szerint: 15:00 előtt nappali, utána esti; hétvége = szombat/vasárnap; óránkénti percek a napszak-órához; hónaponkénti műszakszám */
+    if(e.a<900)dayN++;else eveN++;const g=pd(d).getDay();if(g===0||g===6)wkN++;mc[d.slice(5,7)]=(mc[d.slice(5,7)]||0)+1;
+    if(isFinite(e.a)&&isFinite(c.end))for(let m=e.a;m<c.end;m++)hb[Math.floor((m%1440)/60)]++;
     evx+=(c.em||0)*Math.max(0,S.r2-S.r1)/60*(isHol(d)?S.hol:1);svFor(d,e,c).forEach(n=>{const q=norm(n);(SVC[q]=SVC[q]||[n,0])[1]++})});
   const svs=Object.values(SVC).sort((a,b)=>b[1]-a[1]).slice(0,3);
   /* leadott (CANC "leadva") és felvett (ADD, ledolgozott) műszakok az évben */
   const lead=Object.keys(CANC).filter(d=>d.startsWith(Y+"-")&&d<today&&CANC[d]==="leadva").length,took=Object.keys(ADD).filter(d=>d.startsWith(Y+"-")&&d<today&&!eff(d).bad).length;
   /* havi keresetek (jan–dec) és az évben szerzett jelvények */
+  const mrows=ms.map(m=>{const q=mSum(m);return{m,np:q.np,min:q.min,past:q.past}});
   const mon=Array.from({length:12},(_,i)=>{const m=Y+"-"+pad(i+1);return ms.includes(m)?Math.max(0,mSum(m).past):0});
   const ach=ACH.filter(a=>ACHD[a[0]]&&String(ACHD[a[0]]).startsWith(Y+"-")).sort((a,b)=>"lgsb".indexOf(a[4])-"lgsb".indexOf(b[4]));
-  return{Y,n:ds.length,min,gross,net,evp:min?Math.round(ev/min*100):0,hol,holx,best,bs,top,fav,rq,gt,first:ds[0],last:ds[ds.length-1],wd:wd.indexOf(Math.max(...wd)),wdc:Math.max(...wd),
-    ny,zz,mid:Math.round(mid),evx:Math.round(evx),svs,lead,took,mon,ach};
+  /* munkatársak száma, és hányat ismertél meg először az időszak második felében (az első közös nap az összes eddigi adatból) */
+  const first0=ds[0],last0=ds[ds.length-1],half=new Date(pd(first0));half.setDate(half.getDate()+Math.floor(dd(first0,last0)/2));const halfD=iso(half),FS={};
+  Object.keys(DATA.shifts).filter(d=>d<today&&!eff(d).bad).sort().forEach(d=>matesOf(d,eff(d),calc(d)).forEach(n=>{const k=norm(n);if(!(k in FS))FS[k]=d}));
+  const ppl=Object.keys(C).length,pplNew=dd(first0,last0)>=28?Object.keys(C).filter(k=>FS[k]>=halfD).length:0;
+  const bmo=Object.keys(mc).sort((a,b)=>mc[b]-mc[a]||a-b)[0];
+  return{Y,n:ds.length,min,gross,net,evp:min?Math.round(ev/min*100):0,hol,holx,best,bs,top,fav,rq,gt,first:first0,last:last0,wd:wd.indexOf(Math.max(...wd)),wdc:Math.max(...wd),
+    ny,zz,mid:Math.round(mid),evx:Math.round(evx),svs,lead,took,mon,ach,mrows,ds,dayN,eveN,wkN,hb,ppl,pplNew,bmo:+bmo-1,bmc:mc[bmo]};
 }
 /* „hányszor” toldalék: 7-szer, 3-szor, 5-ször, 20-szor, 100-szor (a kimondott szám utolsó tagja szerint) */
 function xSz(n){n=Math.abs(Math.round(n));const T={1:"szer",2:"szer",3:"szor",4:"szer",5:"ször",6:"szor",7:"szer",8:"szor",9:"szer"},X={1:"szer",2:"szor",3:"szor",4:"szer",5:"szer",6:"szor",7:"szer",8:"szor",9:"szer"};
   const s=!n?"szor":n%1e6===0?"szor":n%1000===0?"szer":n%100===0?"szor":n%10===0?X[Math.floor(n/10)%10]:T[n%10];return n+"-"+s}
 const wcap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+/* évhez kötött (determinisztikus) véletlen a tippelős diához és a plakáthoz */
+function wRng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function wShuf(a,rnd){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Tippelős diák: a valós érték (egész órára kerekítve) + 3 hihető rossz, az évhez kötött (stabil) sorrendben; 10 óra alatt kimarad */
+function wQuiz(w){const r=Math.round(w.min/60);if(r<10)return"";const rnd=wRng(w.Y*2654435761),sh=a=>wShuf(a,rnd);
+  const used=new Set([r]),bad=[];for(const m of sh([.55,.7,.8,1.2,1.35,1.6,2])){const v=Math.round(r*m);if(v>=1&&!used.has(v)){used.add(v);bad.push(v);if(bad.length===3)break}}
+  if(bad.length<3)return"";const O=sh([r,...bad]),ok=O.indexOf(r);
+  return `<div class="k">Tippelj!</div><div class="t" style="margin-top:0">Hány órát dolgoztál idén?</div><div class="wq" data-int>${O.map((v,i)=>`<button class="wopt press" data-q="${i}">${fmt(v)} óra</button>`).join("")}</div><div class="s wqs" data-ok="${ok}" data-yes="Pontosan! ${hrs(w.min)} órát dolgoztál." data-no="Nem egészen: ${hrs(w.min)} óra volt.">Koppints a tippedre.</div>`}
+/* „Ha az éved film lenne”: plakát, a cím sablonokból áll (domináns napszak, legsűrűbb hónap, kedvenc nap), évenként stabil; a sablonokból nem jön ki valódi film- vagy jelvénynév */
+function wPoster(w){const rnd=wRng(w.Y*40503+7),MI=["januári","februári","márciusi","áprilisi","májusi","júniusi","júliusi","augusztusi","szeptemberi","októberi","novemberi","decemberi"],WI=["vasárnapi","hétfői","keddi","szerdai","csütörtöki","pénteki","szombati"],
+   ev=w.eveN/w.n>=.5,dp=ev?["esték","éjszakák"]:["nappalok","délutánok"],dpS=ev?"este":"délután",mI=MI[w.bmo],wI=WI[w.wd],pick=a=>a[Math.floor(rnd()*a.length)];
+  const T=[`A ${mI} ${pick(dp)}`,`${wcap(wI)} ${pick(dp)}`,`Egy ${wI} ${dpS}`,`${wcap(HU_M[w.bmo])}: ${wI} ${pick(dp)}`],ttl=T[Math.floor(rnd()*T.length)];
+  const cr=[`Játékidő: ${hrs(w.min)} óra`,w.ppl?`Szereplők: ${w.ppl} munkatárs`:"",`${w.n} jelenet`].filter(Boolean);
+  return `<div class="k">Ha az éved film lenne</div><div class="wpst" role="img" aria-label="Plakát: ${esc(ttl)}"><svg class="wbm" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient></defs><polygon points="46,0 54,0 98,60 2,60" fill="url(#wbg)"/></svg><i class="wsn"></i><div class="wp1">${w.Y} · Lumen bemutatja</div><div class="wp2">${esc(ttl)}</div><div class="wp3">A főszerepben: te.</div><div class="wp4">${cr.map(c=>`<span>${c}</span>`).join("")}</div></div>`}
+/* az év naptára: hét-oszlopok × 7 sor (hétfőtől), két félre bontva; ledolgozott nap = kiemelő, ünnepnapi = arany */
+function wCal(w){const Y=w.Y,on=new Set(w.ds),off=(new Date(Y,0,1).getDay()+6)%7,nd=(Y%4===0&&Y%100!==0)||Y%400===0?366:365,wks=Math.ceil((off+nd)/7),h=Math.ceil(wks/2);
+  const half=(a,b)=>{let o="";for(let k=a;k<b;k++)for(let r=0;r<7;r++){const x=k*7+r-off;if(x<0||x>=nd){o+='<i class="x"></i>';continue}const d=iso(new Date(Y,0,1+x));o+=on.has(d)?`<i class="${isHol(d)?"h":"o"}" style="--k:${k-a}"></i>`:"<i></i>"}return`<div>${o}</div>`};
+  return `<div class="wcal" role="img" aria-label="${w.Y} naptára: ${w.n} ledolgozott nap">${half(0,h)}${half(h,wks)}</div>`}
+/* a 24 órás gyűrű: óránként egy sugárirányú sáv, a csúcsóra kiemelve */
+function wClock(w){const mx=Math.max(...w.hb),pk=w.hb.indexOf(mx),R0=54,L=64;
+  const bars=w.hb.map((v,h)=>{const a=(h*15+7.5-90)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),l=v?Math.max(5,v/mx*L):1.5;return `<line class="${h===pk?"pk":v?"":"z"}" style="--k:${h}" pathLength="1" x1="${(130+R0*c).toFixed(1)}" y1="${(130+R0*s).toFixed(1)}" x2="${(130+(R0+l)*c).toFixed(1)}" y2="${(130+(R0+l)*s).toFixed(1)}"/>`}).join("");
+  const lb=[0,6,12,18].map(h=>{const a=(h*15-90)*Math.PI/180;return `<text x="${(130+(R0-15)*Math.cos(a)).toFixed(1)}" y="${(130+(R0-15)*Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${h}</text>`}).join("");
+  return{pk,html:`<svg class="wclk" viewBox="0 0 260 260" role="img" aria-label="Munkaórák a nap óráiban, csúcs: ${pk}–${pk+1} óra">${bars}${lb}</svg>`}}
 /* Wrapped diák. .n: data-c = szám (felpörög; Dot-ban pontmátrix), data-s = nem pörög (évszám), data-ft / data-p = Ft / % utótag; .nw = szó (Dot-ban mono nagybetű) */
-function slides(w){const nw=s=>`<span class="wnw">${s}</span>`,bm=+w.best[0].slice(5)-1,mx=Math.max(...w.mon),mN=w.mon.filter(v=>v>0).length,px=w.evx+w.holx,nz=w.ny+w.zz,days=dd(w.first,w.last);
+function slides(w){const nw=s=>`<span class="wnw">${s}</span>`,bm=+w.best[0].slice(5)-1,mx=Math.max(...w.mon),mN=w.mon.filter(v=>v>0).length,px=w.evx+w.holx,days=dd(w.first,w.last),wc=wClock(w),wkP=Math.round(w.wkN/w.n*100),evP=Math.round(w.eveN/w.n*100),
+  nzl=[w.ny?`${w.ny} nyitás`:"",w.zz?`${w.zz} zárás`:"",w.mid>=30?`${nw(hrs(w.mid)+" óra")} éjfél után`:""].filter(Boolean).join(" · "),
+  /* műszaktípus: hétvégi (≥40%) vagy hétköznapi × esti (≥50%, 15:00 után kezdődő) vagy nappali */
+  wtype=w.wkN/w.n>=.4?(w.eveN/w.n>=.5?["Szombat esti láz","Hétvégén és este dolgozol, amikor mások szórakoznak."]:["Hétvégi napsütés","Hétvégén és nappal dolgozol, amikor a mozi lassan megtelik."]):(w.eveN/w.n>=.5?["Esti ügyeletes","Hétköznap este jössz be, amikor mások már hazafelé tartanak."]:["A nappali ember","Hétköznap és nappal dolgozol, amikor csendesebb a mozi."]);
  const MI=["J","F","M","Á","M","J","J","A","Sz","O","N","D"],TN={b:"bronz",s:"ezüst",g:"arany",l:"SV TYPE"};
  /* havi oszlopok: egy szín (a kiemelő), a csúcshónap teljes erővel, a többi halványabban; nulla hónap = alapvonal-pötty */
  const chart=`<div class="wch" role="img" aria-label="Havi kereset ${w.Y}-ban, a csúcs ${HU_M[bm]}: ${ft(w.best[1])}">${w.mon.map((v,i)=>`<i class="${i===bm?"pk":""}${v?"":" z"}" style="--k:${i}"><span class="bw"><b style="--h:${v&&mx?Math.max(4,v/mx*100):0}%"></b></span><small>${MI[i]}</small></i>`).join("")}</div>`;
  const S2=[
  `<div class="k">${w.Y} Wrapped</div><div class="n" data-c="${w.Y}" data-s>${w.Y}</div><div class="t">Ez volt az éved a moziban.</div><div class="s">Koppints a folytatáshoz.</div>`,
+ wQuiz(w),
  `<div class="k">Idén összesen</div><div class="n" data-c="${w.n}">0</div><div class="t">műszakot dolgoztál le.</div><div class="s">Ez ${nw(hrs(w.min)+" óra")} a moziban.</div>`,
- `<div class="k">Ennyit kerestél</div><div class="n" style="font-size:clamp(46px,14vw,76px)" data-c="${Math.round(w.net)}" data-ft>0</div><div class="t">${nw(ft(w.net/w.n))} műszakonként, átlagosan.</div>`,
+ `<div class="k">Ennyit kerestél</div><div class="n" style="font-size:clamp(46px,14vw,76px)" data-c="${Math.round(w.net)}" data-ft>0</div><div class="t">${nw(ft(w.net/w.n))} műszakonként, átlagosan.</div>${w.mrows.length?`<button class="wbtn press" data-int data-det>Részletek</button><div class="wdet" data-int hidden><div class="wdh">Havonta</div><div class="wdl">${w.mrows.map(r=>`<div><span>${HU_M[+r.m.slice(5)-1]}</span><span>${r.np} műszak</span><span>${hrs(r.min)} óra</span><b>${ft(r.past)}</b></div>`).join("")}<div class="wdt"><span>Összesen</span><span>${w.mrows.reduce((a,r)=>a+r.np,0)} műszak</span><span>${hrs(w.mrows.reduce((a,r)=>a+r.min,0))} óra</span><b>${ft(w.net)}</b></div></div><button class="wbtn press" data-detx>Bezárás</button></div>`:""}`,
  mN>=2?`<div class="k">Hónapról hónapra</div><div class="t" style="margin-top:0">${wcap(HU_M[bm])} volt a csúcs: ${nw(ft(w.best[1]))}.</div>${chart}<div class="s">Havonta átlagosan ${nw(ft(w.mon.reduce((a,v)=>a+v,0)/mN))}, amikor dolgoztál.</div>`
   :`<div class="k">A legjobb hónapod</div><div class="n nw" style="font-size:clamp(48px,15vw,80px)">${wcap(HU_M[bm])}</div><div class="t">${nw(ft(w.best[1]))} egyetlen hónap alatt.</div>`,
  px>0?`<div class="k">A pótlékod</div><div class="n" style="font-size:clamp(46px,14vw,76px)" data-c="${Math.round(px)}" data-ft>0</div><div class="t">pótlékot hozott, hogy akkor dolgoztál, amikor más pihent.</div><div class="s">${[w.evx>0?`esti pótlék ${nw(ft(w.evx))}`:"",w.hol?`${w.hol} ünnepnap ${nw(ft(w.holx))}`:""].filter(Boolean).join(" · ")}</div>`:"",
  `<div class="k">A kedvenc napod</div><div class="n nw" style="font-size:clamp(48px,15vw,80px)">${wcap(HU_DL[w.wd])}</div><div class="t">${xSz(w.wdc)} dolgoztál ezen a napon.</div><div class="s">Az óráid ${w.evp}%-a este 6 után volt.</div>`,
- nz?`<div class="k">Nyitós vagy zárós?</div>${w.ny===w.zz?`<div class="n nw" style="font-size:clamp(40px,12vw,64px)">Mindkettő</div><div class="t">Ugyanannyiszor nyitottál, mint zártál.</div>`
-   :`<div class="n" data-c="${Math.round(Math.max(w.ny,w.zz)/w.n*100)}" data-p>0</div><div class="t">${w.zz>w.ny?"a műszakjaidnak zárás volt. Igazi záró vagy.":"a műszakjaidnak nyitás volt. Te nyitod a mozit."}</div>`}<div class="s">${w.ny} nyitás · ${w.zz} zárás${w.mid>=30?` · ${nw(hrs(w.mid)+" óra")} éjfél után`:""}</div>`:"",
- w.min>=120?`<div class="k">Ha filmeket néztél volna helyette</div><div class="n" data-c="${Math.floor(w.min/120)}">0</div><div class="t">kétórás filmet láthattál volna ennyi idő alatt.</div><div class="s">Leghosszabb sorozatod: ${w.bs} nap egymás után.</div>`:"",
- w.top.length?`<div class="k">A csapatod</div><div class="t" style="margin-top:0">Velük dolgoztál a legtöbbet</div><div class="lst">${w.top.map(([n,c],i)=>`<div><span>${i+1}. ${esc(n)}</span><span>${c}×</span></div>`).join("")}</div>`:"",
+ w.hb.some(v=>v>0)&&w.n>=3?`<div class="k">Napszakod</div>${wc.html}<div class="t" style="margin-top:6px">A te órád: ${nw(`${wc.pk}–${wc.pk+1}`)}</div><div class="s">Ebben az órában dolgoztál a legtöbbet: összesen ${nw(fmt(w.hb[wc.pk]/60)+" órát")}.</div>`:"",
+ `<div class="k">Nappali vagy esti?</div><div class="wduo"><div><div class="n" data-c="${w.dayN}">0</div><div class="s">nappali · ${Math.round(w.dayN/w.n*100)}%</div></div><div><div class="n" data-c="${w.eveN}">0</div><div class="s">esti · ${Math.round(w.eveN/w.n*100)}%</div></div></div><div class="t">${w.eveN/w.n>=.6?"Te inkább az esti műszakok embere vagy.":w.dayN/w.n>=.6?"Te inkább a nappalok embere vagy.":"Nappal is, este is ott voltál: igazi mindenes."}</div><div class="s">${w.dayN?"15:00 előtt kezdődő műszak a nappali, utána esti.":""}${nzl?`<br>${nzl}`:""}</div>`,
+ w.n>=3?`<div class="k">A műszaktípusod</div><div class="n nw" style="font-size:clamp(36px,11vw,56px)">${wtype[0]}</div><div class="t">${wtype[1]}</div><div class="s">A műszakjaid ${nw(wkP+"%")}-a hétvégére esett, ${nw(evP+"%")}-a pedig 15:00 után kezdődött.</div>`:"",
+ w.n>=3?`<div class="k">Az éved naptárban</div>${wCal(w)}${w.bs>=2?`<div class="t">Leghosszabb sorozatod: ${nw(w.bs+" nap")} egymás után.</div>`:""}<div class="s">${mN>=2?`Legsűrűbb hónapod ${nw(HU_M[w.bmo])} volt, ${nw(w.bmc+" műszakkal")}.`:""}${w.hol?`<br>Az arany napok az ünnepnapok (dupla bér).`:""}</div>`:"",
+ w.min>=120?`<div class="k">Ha filmeket néztél volna helyette</div><div class="n" data-c="${Math.floor(w.min/120)}">0</div><div class="t">kétórás filmet láthattál volna ennyi idő alatt.</div>`:"",
+ w.top.length?`<div class="k">A csapatod</div><div class="t" style="margin-top:0">Velük dolgoztál a legtöbbet</div><div class="wcs" data-int>${w.top.map(([n,c,f,g],i)=>{const mg=n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]).join("").toUpperCase();return `<button class="wcd press" style="--k:${i}" aria-label="${esc(n)}: részletek"><span class="wf f"><i class="wmg">${esc(mg)}</i><span class="wnm">${esc(n)}</span><b>${c}×</b></span><span class="wf bk"><span>${c} közös műszak · először ${nw(hday(f))}</span><span>Leggyakoribb nap: ${nw(HU_DL[g])}</span></span></button>`}).join("")}</div><div class="s">Koppints egy névre a részletekért.</div>`:"",
+ w.ppl>=2?`<div class="k">Hány emberrel?</div><div class="n" data-c="${w.ppl}">0</div><div class="t">különböző munkatárssal dolgoztál együtt.</div>${w.pplNew>0?`<div class="s">${nw(w.pplNew+" munkatárssal")} az időszak második felében találkoztál először.</div>`:""}`:"",
  w.svs.length&&w.svs[0][1]>=2?`<div class="k">A műszakvezetőid</div><div class="t" style="margin-top:0">Ők voltak a legtöbbször az SV-d</div><div class="lst">${w.svs.map(([n,c],i)=>`<div><span>${i+1}. ${esc(n)}</span><span>${c}×</span></div>`).join("")}</div>`:"",
- w.fav?`<div class="k">✦</div><div class="n" data-c="${w.fav}">0</div><div class="t">alkalommal dolgoztál ${esc(first(S.fav))} mellett.</div><div class="s">Csak hogy tudd.</div>`:"",
+ w.fav?`<div class="k">Egy különleges munkatárs ✦</div><div class="n" data-c="${w.fav}">0</div><div class="t">alkalommal dolgoztál ${esc(first(S.fav))} mellett.</div><div class="s">Csak hogy tudd.</div>`:"",
  w.hol&&!(px>0)?`<div class="k">Ünnepnapon is ott voltál</div><div class="n" data-c="${w.hol}">0</div><div class="t">ünnepnapi műszak, ${nw(ft(w.holx))} pótlékkal.</div>`:"",
  w.lead||w.took?`<div class="k">Leadtad, felvetted</div><div class="wduo"><div><div class="n" data-c="${w.lead}">0</div><div class="s">leadva</div></div><div><div class="n" data-c="${w.took}">0</div><div class="s">felvéve</div></div></div><div class="t">${w.took>w.lead?`${w.took-w.lead} műszakkal többet vittél el, mint amennyit leadtál. A csapat köszöni.`:w.took<w.lead?"Néha neked kellett szabadnap – ezért van a műszakleadás csatorna.":"Pont annyit vettél fel, amennyit leadtál."}</div>`:"",
  w.rq?`<div class="k">Beírtad, megkaptad</div><div class="n" data-c="${Math.min(100,Math.round(w.gt/w.rq*100))}" data-p>0</div><div class="t">ennyi beírt napodból lett műszak.</div><div class="s">${w.gt} nap a ${w.rq} beírtból.</div>`:"",
  w.ach.length?`<div class="k">Jelvények éve</div><div class="n" data-c="${w.ach.length}">0</div><div class="t">jelvényt szereztél idén.</div><div class="wach">${w.ach.slice(0,8).map((a,i)=>`<i class="t-${a[4]}" style="--k:${i};--tc:${(TIER[a[4]]||TIER.b)[1]}" title="${esc(a[2])}">${achIc(a[0])}</i>`).join("")}${w.ach.length>8?`<i class="more" style="--k:8">+${w.ach.length-8}</i>`:""}</div><div class="s">A legfényesebb: ${nw(esc(w.ach[0][2]))} (${TN[w.ach[0][4]]||"bronz"}).</div>`:"",
  days>0?`<div class="k">Az első és az utolsó</div><div class="n" data-c="${days}">0</div><div class="t">nap telt el az első és az utolsó műszakod között.</div><div class="s">${nw(hday(w.first))} → ${nw(hday(w.last))}</div>`:"",
+ w.n>=3?wPoster(w):"",
  `<div class="k">${w.Y} Wrapped</div><div class="n nw" style="font-size:clamp(44px,13vw,72px)">Szép munka.</div><div class="t">${w.n} műszak · ${nw(hrs(w.min)+" óra")} · ${nw(ft(w.net))}</div><div class="s">Jövőre ugyanígy. 🍿<br>Made by Claude</div>`
  ];return S2.filter(Boolean)}
 let WS=[],wi=0,wt;
 function wshow(i){if(i<0)i=0;if(i>=WS.length){wclose();return}wi=i;clearTimeout(wt);
-  $("wbars").innerHTML=WS.map((_,k)=>`<i class="${k<i?"done":k===i?"run":""}"><b></b></i>`).join("");
-  $("ws").innerHTML=`<div>${WS[i]}</div>`;
+  $("wr").classList.remove("wpz");const Q=WS[i].includes("data-int"),dur=WS[i].includes('class="wq"')?9:Q?8:6;/* a tippelős diának több idő jut; a gombjai a koppintós réteg fölé kerülnek (.wqon), a többi helyen a koppintás tovább lép */
+  $("wbars").innerHTML=WS.map((_,k)=>`<i class="${k<i?"done":k===i?"run":""}"${k===i?` style="--t:${dur}s"`:""}><b></b></i>`).join("");
+  $("ws").className="ws"+(Q?" wqon":"");$("ws").innerHTML=`<div>${WS[i]}</div>`;if(Q&&WQ!=null)wqApply();
   const D=dotOn();
   $("ws").querySelectorAll("[data-c]").forEach(el=>{const to=+el.dataset.c,t0=performance.now(),isF=el.hasAttribute("data-ft"),isP=el.hasAttribute("data-p"),isS=el.hasAttribute("data-s"),u=isF?"<small>Ft</small>":isP?"<small>%</small>":"";
     /* Dot: nem pörög, hanem a pontmátrix pöttyei gyúlnak fel egymás után (CSS) */
     if(D){el.innerHTML=numG(isS?String(to):fmt(to),"wdn")+u;return}if(isS)return;
     const st=t=>{const k=Math.min(1,(t-t0)/1100),v=Math.round(to*(1-Math.pow(1-k,3)));el.innerHTML=fmt(v)+u;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
-  wt=setTimeout(()=>wshow(wi+1),6000)}
+  wt=setTimeout(()=>wshow(wi+1),dur*1000)}
+let WQ=null;/* a tipp (a megnyitott Wrappedben egyszer lehet tippelni) */
+function wqApply(){const el=$("ws").querySelector(".wqs");if(!el)return;const ok=+el.dataset.ok;$("ws").querySelectorAll(".wopt").forEach((b,k)=>{b.classList.toggle("ok",k===ok);b.classList.toggle("no",k===WQ&&k!==ok);b.classList.toggle("dim",k!==ok&&k!==WQ);b.disabled=true});el.textContent=WQ===ok?el.dataset.yes:el.dataset.no;el.classList.add("res")}
+/* a diákon belüli kezelők (tipp, kártyaforgatás, Részletek); a .wqon réteg miatt ezek a koppintások nem lapoznak */
+$("ws").addEventListener("click",e=>{const t=e.target;let b;
+  if(b=t.closest(".wopt")){if(WQ==null){WQ=+b.dataset.q;wqApply()}return}
+  if(b=t.closest(".wcd")){b.classList.toggle("fl");return}
+  if(t.closest("[data-det]")){const d=$("ws").querySelector(".wdet");d.hidden=false;clearTimeout(wt);$("wr").classList.add("wpz");return}
+  if(t.closest("[data-detx]")){$("wr").classList.remove("wpz");wshow(wi)}});
 function wrapYears(){const ys=[...new Set(Object.keys(DATA.shifts).map(d=>+d.slice(0,4)))].sort((a,b)=>b-a);const t=wNow(),y=t.getFullYear(),late=wLate(t);return ys.filter(Y=>Y>=2026&&(Y<y||(Y===y&&late)||location.hash==="#wrapped")&&wrapData(Y))}
-function openWrapped(Y0){S.wr=1;ls.set("mm.set",S);const Y=Y0||wrapYear(),w=Y&&wrapData(Y);if(!w){toast("Még nincs elég adat az évedről.");return}WS=slides(w);const el=$("wr");el.hidden=false;if(!el.querySelector(".bgx"))el.insertAdjacentHTML("afterbegin",'<div class="bgx"></div>');confetti();wshow(0)}
+function openWrapped(Y0){S.wr=1;ls.set("mm.set",S);const Y=Y0||wrapYear(),w=Y&&wrapData(Y);if(!w){toast("Még nincs elég adat az évedről.");return}WS=slides(w);WQ=null;const el=$("wr");el.hidden=false;if(!el.querySelector(".bgx"))el.insertAdjacentHTML("afterbegin",'<div class="bgx"></div>');confetti();wshow(0)}
 function wclose(){clearTimeout(wt);$("wr").hidden=true}
 $("wx").onclick=wclose;$("wprev").onclick=()=>wshow(wi-1);$("wnext").onclick=()=>wshow(wi+1);
 $("cards").addEventListener("click",e=>{if(e.target.closest("#wcard"))openWrapped();const s=e.target.closest("[data-shift]");if(s)openShift(s.dataset.shift)});
