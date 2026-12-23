@@ -16,6 +16,7 @@
 <script>/* Újdonságok (Beállítások alján a verziószámra koppintva). Minden kiadásnál EGY új sor a tömb ELEJÉRE:
    {v:"13.3",d:"ÉÉÉÉ-HH-NN",t:["1–2 szavas tétel","…"]}  – 3–6 rövid tétel, valódi név nélkül; a d elhagyható. */
 const CHANGES=[
+{v:"13.15.1",d:"2026-12-23",t:["Az app az ünnepi színű beosztás képéről is jól olvassa ki az SV-ket.","Ha egy napon csak egy SV van, a többi nap SV-i a helyükön maradnak, és a zárásig tartó idő is megmarad.","A piros üres helyek nem zavarják meg a névsor olvasását.","Az új munkatársat nem cseréli össze egy ugyanolyan keresztnevű ismerőssel."]},
 {v:"13.15",d:"2026-12-22",t:["Kikerült a Lemezjátszó téma, a Lumen és a Dot maradt.","Ha a Lemezjátszó volt bekapcsolva, az app magától a Lumen témára vált.","Műszak közben a pénzszámláló már pontosan mutatja, mennyit kerestél eddig: korábban legfeljebb egy percnyi bérrel többet írt ki.","Az app kódja kisebb lett, a kinézete nem változott."]},
 {v:"13.14",d:"2026-12-22",t:["A beosztás képének ellenőrzésekor a saját műszakjaidat is átírhatod, hozzáadhatod vagy törölheted.","Mentés után az app pontosan kiírja, mit sikerült elmentenie a képről.","Az app havonta emlékeztet a biztonsági mentésre, és a Beállításokban látod, mikor készült az utolsó.","Visszaállítás előtt az app rákérdez, és megmutatja a mentés dátumát.","A főoldal szól, ha egy leadott vagy lemondott műszak bent maradt a Naptárban.","A főoldal megmutatja, meddig van feltöltve a beosztásod, és csak teljes hónapokat hasonlít össze."]},
 {v:"13.13",d:"2026-12-15",t:["Megújult az év végi Wrapped, új és játékosabb diákkal.","December 31-én 23 órától nézheted meg a főoldalon."]},
@@ -1162,7 +1163,7 @@ if(document.documentElement.classList.contains("dot")){const sp=document.getElem
   </div>
   <textarea id="ctext" hidden readonly aria-label="Másolandó szöveg"></textarea>
   <p class="note">Éjfél után esti bérrel számol, szünetet nem von le. Egy műszakra koppintva átírhatod az idejét. Minden adat csak ezen a telefonon van.</p>
-  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.15</span></p>
+  <p class="made" id="made"><img class="mic" id="mic" src="icon-180.png" alt="" width="60" height="60" draggable="false">Made by <b>Claude</b><span class="ver">Lumen v13.15.1</span></p>
 </div></div>
 
 <nav class="tabs" id="tabs"><button class="tb press on" data-v="vHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Főoldal</span></button><button class="tb press" data-v="vMates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg><span>Munkatársak</span></button><button class="tb press" data-v="vGoal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></svg><span>Cél</span></button><button class="tb press" data-v="vAch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Jelvények</span></button><button class="tb press" data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg><span>Beállítások</span></button></nav>
@@ -2178,10 +2179,10 @@ function parseGrid(words){
 const med=a=>{const b=Array.from(a).sort((x,y)=>x-y);return b[b.length>>1]};
 function gridGeo(img){return img.__G||(img.__G=gridGeo0(img))}
 function gridGeo0(img){const{cv,g,W,H}=canvasOf(img),p=g.getImageData(0,0,W,H).data,L=lum(p,W,H);
-  const st=3,n=Math.ceil(W/st),tl=new Float32Array(n),ml=new Float32Array(H);
+  const st=3,n=Math.ceil(W/st),tl=new Float32Array(n),ml=new Float32Array(H),mc=[];/* mc = a sor hátterének színe: a piros SV-sor és a zöld idősor (karácsonyi beosztás) ugyanolyan világos, csak a színük más */
   /* a sor háttér-világossága: a leggyakoribb világosság (a betűk nem rontják el) – színfüggetlen */
   const rh=new Float32Array(64);
-  for(let y=0;y<H;y++){rh.fill(0);for(let j=0;j<n;j++){const v=L[y*W+j*st];tl[j]=v;rh[Math.min(63,v>>2)]++}let m=0,mv=-1;for(let i=0;i<64;i++){const c=rh[i]+(rh[i-1]||0)+(rh[i+1]||0);if(c>mv){mv=c;m=i}}let sv=0,sc=0;for(let j=0;j<n;j++)if(Math.abs((tl[j]>>2)-m)<=1){sv+=tl[j];sc++}ml[y]=sv/sc}
+  for(let y=0;y<H;y++){rh.fill(0);for(let j=0;j<n;j++){const v=L[y*W+j*st];tl[j]=v;rh[Math.min(63,v>>2)]++}let m=0,mv=-1;for(let i=0;i<64;i++){const c=rh[i]+(rh[i-1]||0)+(rh[i+1]||0);if(c>mv){mv=c;m=i}}let sv=0,sc=0,cr=0,cg=0,cb=0;for(let j=0;j<n;j++)if(Math.abs((tl[j]>>2)-m)<=1){const q=(y*W+j*st)*4;sv+=tl[j];cr+=p[q];cg+=p[q+1];cb+=p[q+2];sc++}ml[y]=sv/sc;mc.push([cr/sc,cg/sc,cb/sc])}
   /* a törzs két leggyakoribb háttér-világossága = a név- és az idősorok (a színárnyalatuk mindegy) */
   const h0=Math.floor(H*.25),nb=64,hb=new Float32Array(nb);let tot=0;for(let y=h0;y<H;y++){hb[Math.min(nb-1,ml[y]>>2)]++;tot++}
   const sm=i=>(hb[i-1]||0)+hb[i]+(hb[i+1]||0);let ia=0;for(let i=1;i<nb;i++)if(sm(i)>sm(ia))ia=i;
@@ -2190,12 +2191,15 @@ function gridGeo0(img){const{cv,g,W,H}=canvasOf(img),p=g.getImageData(0,0,W,H).d
   const LA=lv(ia),LB=lv(ib),tol=Math.min(12,Math.abs(LA-LB)*.4),dk=Math.max(LA,LB)<128;
   const cls=[];for(let y=0;y<H;y++)cls.push(Math.abs(ml[y]-LA)<=tol?"a":Math.abs(ml[y]-LB)<=tol?"b":"O");
   /* melyik a névsor? az első olyan (≥12 px) sáv, amit közvetlenül a másik szint sávja követ (a fejléc véletlenül egyező sávja nem számít) */
-  let nmL=null;{const rr=[];let y=0;while(y<H){const c=cls[y];let e=y;while(e<H&&cls[e]===c)e++;if(c!=="O"&&e-y>=12)rr.push({c,y0:y,y1:e-1});y=e}
-    const gp=Math.max(12,Math.round(H/120));for(let i=0;i+1<rr.length&&!nmL;i++)if(rr[i].c!==rr[i+1].c&&rr[i+1].y0-rr[i].y1<gp)nmL=rr[i].c}
-  if(!nmL)return null;for(let y=0;y<H;y++)if(cls[y]!=="O")cls[y]=cls[y]===nmL?"W":"T";
-  /* a nem név/idő sávok (fejléc) külön sávok, ha a világosságuk jól eltér (SV-nevek / SV-idők) */
-  const sameB=(l,v)=>Math.abs(v-l.s/l.k)<=14;let R=[];for(let y=0;y<H;y++){const c=cls[y],l=R[R.length-1];if(l&&l.c===c&&(c!=="O"||sameB(l,ml[y]))){l.y1=y;l.s+=ml[y];l.k++}else R.push({c,y0:y,y1:y,s:ml[y],k:1})}
-  const mn=Math.max(4,Math.round(H/400));R=R.filter(r=>r.y1-r.y0+1>=mn);const M=[];R.forEach(r=>{const l=M[M.length-1];if(l&&l.c===r.c&&(r.c!=="O"||sameB(l,r.s/r.k))){l.y1=r.y1;l.s+=r.s;l.k+=r.k}else M.push({...r})});
+  let nmL=null,yB0=H;{const rr=[];let y=0;while(y<H){const c=cls[y];let e=y;while(e<H&&cls[e]===c)e++;if(c!=="O"&&e-y>=12)rr.push({c,y0:y,y1:e-1});y=e}
+    const gp=Math.max(12,Math.round(H/120));for(let i=0;i+1<rr.length&&!nmL;i++)if(rr[i].c!==rr[i+1].c&&rr[i+1].y0-rr[i].y1<gp){nmL=rr[i].c;yB0=rr[i+1].y0}}
+  if(!nmL)return null;
+  /* a törzsben a színes üres cellák (piros) elvihetik a leggyakoribb világosságot: ha a sor legalább negyede névsor-hátterű, az névsor */
+  {const LN=nmL==="a"?LA:LB;for(let y=yB0;y<H;y++)if(cls[y]==="O"){let c=0;for(let j=0;j<n;j++)if(Math.abs(L[y*W+j*st]-LN)<=tol)c++;if(c>=n*.25)cls[y]=nmL}}
+  for(let y=0;y<H;y++)if(cls[y]!=="O")cls[y]=cls[y]===nmL?"W":"T";
+  /* a nem név/idő sávok (fejléc) külön sávok, ha a világosságuk vagy a színük jól eltér (SV-nevek / SV-idők) */
+  const sameB=(l,v,q)=>Math.abs(v-l.s/l.k)<=14&&q.every((x,i)=>Math.abs(x-l.q[i]/l.k)<=45);let R=[];for(let y=0;y<H;y++){const c=cls[y],l=R[R.length-1];if(l&&l.c===c&&(c!=="O"||sameB(l,ml[y],mc[y]))){l.y1=y;l.s+=ml[y];l.k++;mc[y].forEach((x,i)=>l.q[i]+=x)}else R.push({c,y0:y,y1:y,s:ml[y],k:1,q:[...mc[y]]})}
+  const mn=Math.max(4,Math.round(H/400));R=R.filter(r=>r.y1-r.y0+1>=mn);const M=[];R.forEach(r=>{const l=M[M.length-1];if(l&&l.c===r.c&&(r.c!=="O"||sameB(l,r.s/r.k,r.q.map(x=>x/r.k)))){l.y1=r.y1;l.s+=r.s;l.k+=r.k;r.q.forEach((x,i)=>l.q[i]+=x)}else M.push({...r,q:[...r.q]})});
   for(let i=1;i<M.length-1;i++){const a=M[i-1],o=M[i],z=M[i+1];if((o.c==="O"||o.c==="S")&&a.c===z.c&&o.y1-o.y0<6&&(a.c==="W"||a.c==="T")){a.y1=z.y1;M.splice(i,2);i--}}
   const gap=Math.max(12,Math.round(H/120)),nextT=i=>{let j=i+1;while(M[j]&&(M[j].c==="O"||M[j].c==="S")&&M[j].y1-M[j].y0<gap)j++;return M[j]&&M[j].c==="T"};
   /* az első igazi névsor: fehér sáv, amit lila idősáv követ (a fejléc fehér betűi nem számítanak) */
@@ -2223,12 +2227,14 @@ function cellSheet(G,rects,nm){const hs=rects.map(r=>r.y1-r.y0).sort((a,b)=>a-b)
   rects.forEach((r,k)=>og.drawImage(G.cv,r.x0,r.y0,r.x1-r.x0,r.y1-r.y0,pad,pos[k].y0,(r.x1-r.x0)*sc,(r.y1-r.y0)*sc));
   /* cellánként: háttér fehérre, a betűk kontrasztja kihúzva (szürkeárnyalat, a küszöbölést a Tesseract végzi) */
   const od=og.getImageData(0,0,out.width,out.height),q=od.data,OW=out.width;
-  pos.forEach(P=>{const y0=Math.round(P.y0),y1=Math.round(P.y1),x0=pad,x1=Math.round(pad+(cw-pad*2));const v=[];for(let yy=y0;yy<y1;yy+=2)for(let xx=x0;xx<x1;xx+=3){const i=(yy*OW+xx)*4;v.push((q[i]*299+q[i+1]*587+q[i+2]*114)/1000)}const vs=v.slice().sort((a,b)=>a-b),bg=vs[vs.length>>1],dk=vs[Math.floor(vs.length*.03)],rng=Math.max(40,bg-dk);
+  pos.forEach(P=>{const y0=Math.round(P.y0),y1=Math.round(P.y1),x0=pad,x1=Math.round(pad+(cw-pad*2));/* a világosságot a cella belsejéből mérjük: a szélére átlógó világos szomszéd sor különben „világos betűnek” látszana (sötétzöld SV-idők) */const v=[],my=Math.round((y1-y0)*.15),mx0=Math.round((x1-x0)*.04);for(let yy=y0+my;yy<y1-my;yy+=2)for(let xx=x0+mx0;xx<x1-mx0;xx+=3){const i=(yy*OW+xx)*4;v.push((q[i]*299+q[i+1]*587+q[i+2]*114)/1000)}const vs=v.slice().sort((a,b)=>a-b),bg=vs[vs.length>>1],dk=vs[Math.floor(vs.length*.03)],rng=Math.max(40,bg-dk);
     const mx=vs[Math.floor(vs.length*.97)],inv=mx-bg>(bg-dk)*1.3&&mx-bg>50;/* világos betű sötét alapon (SV-idők): megfordítjuk */
     if(inv){const b2=255-bg;for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const i=(yy*OW+xx)*4,l=255-(q[i]*299+q[i+1]*587+q[i+2]*114)/1000;const val=Math.max(0,Math.min(255,255-(b2-l)/Math.max(40,mx-bg)*300));q[i]=q[i+1]=q[i+2]=val}return}
     for(let yy=y0;yy<y1;yy++)for(let xx=x0;xx<x1;xx++){const i=(yy*OW+xx)*4,l=(q[i]*299+q[i+1]*587+q[i+2]*114)/1000;const val=Math.max(0,Math.min(255,255-(bg-l)/rng*300));q[i]=q[i+1]=q[i+2]=val}});
   og.putImageData(od,0,0);return{out,pos}}
-function inkOf(G,r){let c=0,t=0;for(let y=Math.round(r.y0);y<r.y1;y+=2)for(let x=Math.round(r.x0);x<r.x1;x+=2){t++;if(G.dk?G.L[y*G.W+x]>105:G.L[y*G.W+x]<150)c++}return c/t}
+function inkOf(G,r){let c=0,t=0;const H=new Float32Array(64);for(let y=Math.round(r.y0);y<r.y1;y+=2)for(let x=Math.round(r.x0);x<r.x1;x+=2){const v=G.L[y*G.W+x];t++;H[v>>2]++;if(G.dk?v>105:v<150)c++}
+  /* színes üres cella (piros = nincs beosztva senki): a saját hátteréhez képest nincs benne betű */
+  let m=0;for(let i=1;i<64;i++)if(H[i]>H[m])m=i;let d=0;for(let i=0;i<64;i++)if(Math.abs(i-m)>9)d+=H[i];return Math.min(c,d)/t}
 async function ocrCells(w,G,rects,nm){if(!rects.length)return[];const{out,pos}=cellSheet(G,rects,nm);const r=await w.recognize(out);const T=rects.map(()=>[]);
   (r.data.words||[]).forEach(wd=>{const cy=(wd.bbox.y0+wd.bbox.y1)/2,k=pos.findIndex(p=>cy>=p.y0-10&&cy<=p.y1+10);if(k>=0)T[k].push({t:wd.text,x:wd.bbox.x0,y:cy,h:wd.bbox.y1-wd.bbox.y0})});
   return T.map(ws=>{ws.sort((a,b)=>Math.abs(a.y-b.y)<a.h*.6?a.x-b.x:a.y-b.y);return ws.map(x=>x.t).join(" ").replace(/[|¦]/g," ").replace(/\s+/g," ").trim()})}
@@ -2248,7 +2254,7 @@ const DGW=8,DGH=12,DGK=[6,6,3];let DGPEN=4;
 function dgCell(G,r){const x0=Math.round(r.x0),y0=Math.round(r.y0),w=Math.round(r.x1)-x0,h=Math.round(r.y1)-y0;if(w<8||h<6)return null;const L=G.L,W=G.W,v=new Float32Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)v[y*w+x]=L[(y0+y)*W+x0+x];return dgPrep(v,w,h)}
 /* a betűk "tintaerőssége" 0..1 (a cella háttere: medián; sötét betű világos alapon vagy fordítva) */
-function dgPrep(v,w,h){const so=Float32Array.from(v).sort(),bg=so[so.length>>1],dk=so[Math.floor(so.length*.02)],mx=so[Math.floor(so.length*.98)],dark=bg-dk>=mx-bg,rg=Math.max(25,dark?bg-dk:mx-bg),s=new Float32Array(w*h);
+function dgPrep(v,w,h){const my=Math.round(h*.15),mx0=Math.round(w*.04),so=Float32Array.from(v.filter((_,i)=>{const x=i%w,y=(i-x)/w;return y>=my&&y<h-my&&x>=mx0&&x<w-mx0})).sort(),bg=so[so.length>>1],dk=so[Math.floor(so.length*.02)],mx=so[Math.floor(so.length*.98)],dark=bg-dk>=mx-bg,rg=Math.max(25,dark?bg-dk:mx-bg),s=new Float32Array(w*h);
   for(let i=0;i<w*h;i++)s[i]=Math.max(0,Math.min(1,((dark?bg-v[i]:v[i]-bg))/rg));return{s,w,h}}
 /* oszlopvetület szerinti összefüggő foltok */
 function dgRuns(C){const{s,w,h}=C,TH=.5,cnt=new Int16Array(w);let ry0=h,ry1=-1;
@@ -2306,10 +2312,11 @@ function nfVec(q){let m=0;for(let i=0;i<NFN;i++)m+=q[i];m/=NFN;const f=new Float
 function nfUnpack(s){const t=atob(s),q=new Uint8Array(NFN);for(let i=0;i<NFN;i++)q[i]=(t.charCodeAt(i>>2)>>((i&3)*2))&3;return q}
 /* lusta betöltés; t = sablonok {l: címke, a: oldalarány, r: csomagolt, f: normált vektor}, m = „hasonmás” címkék (szigorúbb küszöb) */
 function nfStore(){if(NIMG)return NIMG;NIMG={t:[],m:[]};let o=null;try{o=JSON.parse(localStorage.getItem("mm.nimg")||"null")}catch(e){}
+  /* v2: a korábbi tanult képek között rossz névvel mentett is lehet (karácsonyi beosztás), ezért egyszer tiszta lappal indul */if(o&&o.v!==2)o=null;
   if(o&&Array.isArray(o.t)){if(Array.isArray(o.m))NIMG.m=o.m.filter(x=>typeof x==="string");
     for(const e of o.t){try{if(Array.isArray(e)&&typeof e[0]==="string"&&e[1]>0&&typeof e[2]==="string"&&e[2].length===NFN/3)NIMG.t.push({l:e[0],a:e[1],r:e[2],f:nfVec(nfUnpack(e[2]))})}catch(x){}}}
   return NIMG}
-function nfSave(){const S=nfStore();try{localStorage.setItem("mm.nimg",JSON.stringify({t:S.t.map(e=>[e.l,e.a,e.r]),m:S.m}))}catch(e){NIMG=null}}
+function nfSave(){const S=nfStore();try{localStorage.setItem("mm.nimg",JSON.stringify({v:2,t:S.t.map(e=>[e.l,e.a,e.r]),m:S.m}))}catch(e){NIMG=null}}
 const nfDot=(a,b)=>{let d=0;for(let i=0;i<NFN;i++)d+=a[i]*b[i];return d};
 /* a sablon-címkék legjobb korrelációja (csak hasonló oldalarányú sablonokkal) */
 function nfScores(fp,f){const m=new Map();for(const e of nfStore().t){if(Math.abs(Math.log(fp.asp/e.a))>NFASP)continue;const d=nfDot(f,e.f);if(!m.has(e.l)||d>m.get(e.l))m.set(e.l,d)}return m}
@@ -2333,10 +2340,10 @@ async function readCells(w,img,start){const G=gridGeo(img);if(!G)return null;con
     const rt=P.t?{x0:c[0]+ins,x1:c[1]-ins,y0:P.t[0]+ins,y1:P.t[1]-ins}:null;nm.push({pi,ci,r:rn});tm.push(rt&&rt.y1-rt.y0>=6&&inkOf(G,rt)>=.004?rt:null)}));
   if(nm.length<10)return null;
   /* az SV-sor 14 cellája a többi végére kerül (név + idő) */
-  const nSV=G.sv?14:0;if(G.sv)G.cols.forEach(c=>{nm.push({pi:-1,ci:-1,r:{x0:c[0]+ins,x1:c[1]-ins,y0:G.sv.n[0]+ins,y1:G.sv.n[1]-ins}});tm.push({x0:c[0]+ins,x1:c[1]-ins,y0:G.sv.t[0]+ins,y1:G.sv.t[1]-ins})});
+  const nSV=G.sv?14:0;if(G.sv)G.cols.forEach(c=>{nm.push({pi:-1,ci:-1,r:{x0:c[0]+ins,x1:c[1]-ins,y0:G.sv.n[0]+ins,y1:G.sv.n[1]-ins}});tm.push({x0:c[0]+ins,x1:c[1]-ins,y0:G.sv.t[0]+ins+2,y1:G.sv.t[1]-ins-2})});
   await w.setParameters({tessedit_pageseg_mode:"6"});
   const NR=nm.map(x=>x.r),NFP=NR.map(r=>nfOf(G,r)),NLB=NFP.map(fp=>fp?nfPick(fp):null),nri=NLB.map((l,i)=>l===null?i:-1).filter(i=>i>=0),NO=nri.length?await ocrCells(w,G,nri.map(i=>NR[i]),1):[],NT=NLB.slice();nri.forEach((i,k)=>NT[i]=NO[k]);const ti=tm.map((r,i)=>r?i:-1).filter(i=>i>=0);const DG=ti.map(i=>dgTime(G,tm[i])),fbi=ti.filter((_,k)=>DG[k]==null),TF=fbi.length?await ocrCells(w,G,fbi.map(i=>tm[i])):[];let _q=0;const TT=DG.map(x=>x!=null?x:TF[_q++]);const TM={};ti.forEach((i,k)=>TM[i]=TT[k]);
-  const svOut=nSV?Array.from({length:14},(_,c)=>{const i=nm.length-14+c,nmT=(NT[i]||"").replace(/[^A-Za-zÀ-ž]/g,""),t=parseT(TM[i]);return[nmT.length>=2?nmT:"",t?t[0]:null,t?t[1]:null]}):null;
+  const svOut=nSV?Array.from({length:14},(_,c)=>{const i=nm.length-14+c,nmT=(NT[i]||"").replace(/[^A-Za-zÀ-ž]/g,""),t=parseT(TM[i]);const em=inkOf(G,nm[i].r)<.004;return[!em&&nmT.length>=2?nmT:"",t?t[0]:null,t?t[1]:null,em]}):null;
   if(nSV){nm.splice(-14);tm.splice(-14)}
   if(window.__lumen)window.__lumen.last={NT,TM,nm:nm.map(x=>[x.pi,x.ci]),G,nf:{n:NT.length,tmpl:NLB.filter(l=>l!==null).length,tess:nri.length,m:NLB}};
   const NI=[];/* a tanuláshoz: melyik cella melyik nap melyik neve (a mentéskor derül ki, hogy bekerült-e a beosztásba) */
@@ -2351,7 +2358,9 @@ function canonDay(raw,day,used){const k=strip(raw).replace(/[^a-z ]/g," ").repla
   const XM0=(DATA.xm||DATA.mates||{})[day]||[],XM=XM0.length?XM0:[].concat(...Object.values(DATA.xm||{})),C=[...new Set([...XM.map(x=>x[0]),S.name||""].filter(Boolean))],ALL=DATA.names||[];
   const kr=k.split(" ").reverse().join(" "),DM=new Map(),dist=x=>{let v=DM.get(x);if(v===undefined){const sx=strip(x);DM.set(x,v=nameDist(k,kr,sx)/Math.max(sx.length,k.length))}return v};
   const best=(L,lim)=>{let b=null,bd=9;L.forEach(x=>{if(used&&used.has(norm(x)))return;const v=dist(x);if(v<bd){bd=v;b=x}});return bd<=lim?b:null};
-  return best(ALL,.1)||best(C,.4)||best(ALL,.25)||(()=>{const tk=k.split(" ").filter(t=>t.length>=4),h=new Set();tk.forEach(t=>[...C,...ALL].forEach(x=>{const xs=strip(x).split(" ");if(xs.length<2)return;xs.forEach(y=>{if(y.length>=4&&lev(t,y)<=Math.floor(y.length/5))h.add(x)})}));return h.size===1?[...h][0]:null})()||(/^[a-z]{3,} [a-z]{3,}$/.test(k)?raw.replace(/[^A-Za-zÀ-ž\- ]/g,"").replace(/\s+/g," ").trim():null)}
+  return best(ALL,.1)||best(C,.4)||best(ALL,.25)||(()=>{const tk=k.split(" ").filter(t=>t.length>=4),h=new Set();tk.forEach(t=>[...C,...ALL].forEach(x=>{const xs=strip(x).split(" ");if(xs.length<2)return;xs.forEach(y=>{if(y.length>=4&&lev(t,y)<=Math.floor(y.length/5))h.add(x)})}));if(h.size!==1)return null;const x=[...h][0];
+    /* csak a keresztnév közös, a vezetéknév egészen más: ő egy új munkatárs, nem a félreolvasott ismert */
+    const xs=strip(x).split(" "),o=k.split(" ").filter(t=>t.length>=5&&!xs.some(y=>lev(t,y)<=Math.floor(y.length/5)));if(k.split(" ").length===2&&o.length===1&&xs.every(y=>lev(o[0],y)>=Math.max(o[0].length,y.length)*.75))return null;return x})()||(/^([a-z]{3,} [a-z]{3,}|[a-z]{5,} [a-z]{2})$/.test(k)?raw.replace(/[^A-Za-zÀ-ž\- ]/g,"").replace(/\s+/g," ").trim():null)}
 if(location.hash==="#debug")window.__lumen={gridGeo,readCells,canonDay,cellSheet,loadImg,loadTess};
 let IMG=ls.get("mm.img",{});
 function imgMine(ppl,me){return ppl.find(p=>norm(p.n)===me||(me&&lev(strip(p.n),strip(S.name))<=2))}
@@ -2401,6 +2410,8 @@ $("upl").addEventListener("click",()=>{warmTess().catch(()=>{})});
 function topCrop(G){const W=G.W,y1=G.sv.n[0],c=document.createElement("canvas"),cg=c.getContext("2d");c.width=W;c.height=y1;const id=cg.createImageData(W,y1),q=id.data;
   for(let y=0;y<y1;y++){const m=rowMed(G.L,W,y);for(let x=0;x<W;x++){const i=y*W+x,v=Math.abs(G.L[i]-m)>38?0:255;q[i*4]=q[i*4+1]=q[i*4+2]=v;q[i*4+3]=255}}cg.putImageData(id,0,0);
   const tw=1200,th=Math.round(y1*tw/W),c2=document.createElement("canvas");c2.width=tw;c2.height=th;const g2=c2.getContext("2d");g2.imageSmoothingQuality="high";g2.drawImage(c,0,0,tw,th);return c2}
+/* minden SV-cella rendben: van benne név, vagy biztosan üres (ünnepi hét, kevesebb SV); legalább 7 név kell */
+const svAll=s=>s.length===14&&s.filter(x=>x[0]).length>=7&&s.every(x=>x[0]||x[3]);
 async function svImport(file){
   /* Excel nélkül (új telepítés) is lehet képpel kezdeni: a nevet a felismerés után választja ki (lásd lent) */
   openSheet(`<h3>Beosztás feldolgozása</h3><p id="svp">Szövegfelismerő betöltése…</p><div class="gbar"><i id="svb" style="transition:width .3s"></i></div>`);
@@ -2421,11 +2432,13 @@ async function svImport(file){
     let cells=null;try{cells=await readCells({recognize:async c=>{if(++nc===2)stage("Idők felismerése cellánként…",58,86);return await w.recognize(c)},setParameters:p=>w.setParameters(p)},img,P.start)}catch(e){cells=null}
     /* a teljes oldalas menet csak tartalék: ha a rács nem ismerhető fel, kevés ember jött ki (<8), nincs elég SV-név (<12) vagy SV-idő (<10 cellából és <12 az A menetből), vagy nincs dátum */
     const nPpl=cells?cells.reduce((a,x)=>a+x.length,0):0,sv=cells&&cells.sv||[];
-    const needB=!cells||nPpl<8||(P.names.length<12&&sv.filter(x=>x[0]).length<12)||(P.times.length<12&&sv.filter(x=>x[1]).length<10)||!P.start;
+    const needB=!cells||nPpl<8||(P.names.length<12&&sv.filter(x=>x[0]).length<12&&!svAll(sv))||(P.times.length<12&&sv.filter(x=>x[1]).length<10&&!svAll(sv))||!P.start;
     if(needB){stage("Teljes oldal átolvasása (tartalék)…",86,96);await yieldUI();const B=prepB(img);await w.setParameters({tessedit_pageseg_mode:"6"});const r=await w.recognize(B);const P2=parseSV(r1.data.text+"\n"+r.data.text);P2.grid=r.data.words&&r.data.words.length?parseGrid(r.data.words):null;if(cells&&P.start&&P2.start!==P.start&&P2.start){P2.start=P.start}P=P2}
     stage("Összerakás…",needB?96:86,100);term=true;await w.terminate();
     if(cells){if(P.grid)P.grid.forEach((g,k)=>g.ppl=cells[k]);else P.grid=cells.map(ppl=>({sv:[],ppl}));P.nf=cells.nf}
-    if(cells&&cells.sv){const s=cells.sv;if(P.names.length<12&&s.filter(x=>x[0]).length>=12)P.names=s.map(x=>x[0]);if(s.filter(x=>x[1]).length>=10)P.times=s.map(x=>[x[1],x[2]])}
+    if(cells&&cells.sv){const s=cells.sv;/* ha nem pontosan 14 név jött, vagy van üres SV-cella (egy SV-s nap), a szövegből olvasott sor elcsúszna: ilyenkor a cellák a jók */if((P.names.length!==14||s.some(x=>x[3]))&&(s.filter(x=>x[0]).length>=(P.names.length<12?12:10)||svAll(s)))P.names=s.map(x=>x[0]);/* az idők is a cellákból; a szövegből olvasott sor csak akkor jó, ha mind a 14 megvan. Olvashatatlan cella: nappal a hét leggyakoribb ideje, este a nappali végétől zárásig */
+      if(s.filter(x=>x[1]).length>=10||((s.filter(x=>x[0]).length>=10||svAll(s))&&P.times.length!==14)){const D={};s.forEach((x,i)=>{if(!(i&1)&&x[1]&&x[2]!=="z"){const q=x[1]+"|"+x[2];D[q]=(D[q]||0)+1}});const top=(Object.keys(D).sort((a,b)=>D[b]-D[a])[0]||"").split("|");
+        P.times=s.map((x,i)=>{if(x[1]&&!((i&1)&&x[1]<"12:00"))return[x[1],x[2]];if(!(i&1))return top[1]?top:[null,null];const d=s[i-1],e=d[1]?d[2]:top[1];return e&&e!=="z"?[e,"z"]:[null,null]})}}
     if(P.grid&&P.names.length<12){P.names=[];P.grid.forEach(g=>g.sv.forEach(x=>P.names.push(x[0]||"")))}
     if(P.grid&&P.times.length<12){P.times=[];P.grid.forEach(g=>g.sv.forEach(x=>P.times.push([x[1],x[2]])))}
     clearInterval(tm);cur=100;paint();
@@ -2440,7 +2453,7 @@ async function svImport(file){
 function svReview(P){
   /* ha a képről egy dátum sem olvasható: a mostani hét (a hetek szokásos kezdőnapjához igazítva), vagy ha az már megvan képről, a következő */
   const wk=(DATA.weeks||[]).map(w=>w.start).sort().reverse(),st=P.start||(()=>{const W=wk.length?pd(wk[0]).getDay():4;let s=addD(today,-((pd(today).getDay()-W+7)%7));if(IMG[s]&&IMG[s].ppl&&IMG[s].ppl.length)s=addD(s,7);return s})();
-  const days=[0,1,2,3,4,5,6].map(k=>{const n1=P.names[2*k]||"",n2=P.names[2*k+1]||"",t1=P.times[2*k]||[null,"18:00"],t2=P.times[2*k+1]||["18:00","z"];return{n1:n1.toUpperCase(),n2:n2.toUpperCase(),a1:t1[0]&&t1[0]<"18:01"?t1[0]:"09:00",b1:t1[1]&&t1[1]!=="z"?t1[1]:"18:00",a2:t2[0]||"18:00",b2:t2[1]||"z"}});
+  const days=[0,1,2,3,4,5,6].map(k=>{const n1=P.names[2*k]||"",n2=P.names[2*k+1]||"",t1=P.times[2*k]||[null,"18:00"],t2=P.times[2*k+1]||["18:00","z"];return{n1:n1.toUpperCase(),n2:n2.toUpperCase(),a1:t1[0]&&t1[0]<"18:01"?t1[0]:"09:00",b1:t1[1]&&(t1[1]!=="z"||!n2)?t1[1]:"18:00",a2:t2[0]||"18:00",b2:t2[1]||"z"}});
   const ok=P.names.length>=12,nobody=!P.grid||!P.grid.some(g=>g.ppl.length);
   /* saját műszakok: read = a képről olvasott; mine = csak a kézzel módosított napok ({a,b} vagy {off:1}); med = a nyitott szerkesztő */
   const me=norm(S.name||""),read=days.map((x,k)=>(P.grid&&imgMine(P.grid[k].ppl,me))||null),mine={};let med=null;
@@ -2460,7 +2473,7 @@ function svReview(P){
    ${P.grid?`<p class="note" style="margin:0 0 8px">Felismert munkatársak: <b>${P.grid.reduce((a,g)=>a+g.ppl.length,0)}</b>${(()=>{/* Excel nélkül (képpel indult telepítés) a „nincs az Excelben” és az elmosódás-figyelmeztetés félrevezető – ilyenkor elmarad */const u=(DATA.weeks||[]).length?P.grid.reduce((a,g)=>a+g.ppl.filter(p=>p.u).length,0):0;return u?` (ebből ${u} név nincs az Excelben${u>5?", lehet, hogy elmosódott a kép, próbáld nagyobb felbontásban":""})`:""})()}</p>`:""}
    <div id="svme"></div><div class="gt">SV-k</div>
    <div class="nl" id="svl" style="margin:0"></div><button class="btn press" id="svok" style="margin-top:12px;flex:none">Mentés</button>`,()=>{
-    const draw=()=>{const s0=$("svs").value||st;$("svl").innerHTML=days.map((x,k)=>{const d=addD(s0,k);return `<div class="svr"><b>${HU_DL[pd(d).getDay()]}, ${hday(d)}</b><div class="svc"><input data-k="${k}" data-f="n1" value="${esc(x.n1)}" placeholder="Nappali SV"><small>${x.a1}–${x.b1}</small></div><div class="svc"><input data-k="${k}" data-f="n2" value="${esc(x.n2)}" placeholder="Esti SV"><small>${x.a2}–${x.b2==="z"?"zárás":x.b2}</small></div></div>`}).join("")};
+    const draw=()=>{const s0=$("svs").value||st;$("svl").innerHTML=days.map((x,k)=>{const d=addD(s0,k);return `<div class="svr"><b>${HU_DL[pd(d).getDay()]}, ${hday(d)}</b><div class="svc"><input data-k="${k}" data-f="n1" value="${esc(x.n1)}" placeholder="Nappali SV"><small>${x.a1}–${x.b1==="z"?"zárás":x.b1}</small></div><div class="svc"><input data-k="${k}" data-f="n2" value="${esc(x.n2)}" placeholder="Esti SV"><small>${x.a2}–${x.b2==="z"?"zárás":x.b2}</small></div></div>`}).join("")};
     draw();drawMe();$("svs").onchange=()=>{draw();drawMe()};
     $("svme").onclick=e=>{const t=e.target.closest("[data-me],[data-mok],[data-mno]");if(!t)return;const D=t.dataset,k=+(D.me??D.mok??D.mno);
       if(D.me!=null){if(!commit())return;if(med&&med.k===k)med=null;else{const v=own(k)||{a:"18:00",b:"23:00"};med={k,a:v.a,b:v.b,bt:v.b==="z"?S.z:v.b}}}
